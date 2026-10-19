@@ -7,6 +7,15 @@ Hra se odehrává na **jedné mapě**, kde se náhodně generují nové objedná
 
 Hráč musí najít rovnováhu mezi **rychlostí a opatrností**, protože neopatrná jízda a nárazy do překážek mohou snížit jeho výsledné skóre.
 
+
+### Pro splnění zadání
+- Generování zásilek
+- Mechanika plnění zásilek
+- Provoz po mapě
+- Časomíra na zásilku
+- Body za zásilku
+
+
 ### Herní mechaniky
 - **Řízení auta** – hráč se pohybuje po městečku pomocí malého doručovacího vozidla.
 - **Rozvážení balíčků** – hráč vyzvedne zásilku a musí ji doručit na určené místo.
@@ -32,8 +41,6 @@ Hráč musí jezdit rychle, aby stíhal objednávky, ale zároveň opatrně, pro
 - **Engine:** Unreal Engine 5
 - **Programování:** Blueprints
 - **Grafika:** Low-poly 3D modely z dostupných asset packů
-- **Počet vývojářů:** 2
-- **Doba vývoje:** Přibližně 2 měsíce
 
 ### Možná rozšíření
 - **Více vozidel** – možnost zakoupit nebo odemknout jiná auta s různými vlastnostmi.
