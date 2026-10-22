@@ -1,0 +1,433 @@
+# Tiny Delivery – plán vývoje
+
+Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní úkol se odškrtne až po splnění jeho podbodů a ověření v Play In Editor.
+
+## Rozdělení odpovědností
+
+- **Člověk A – Gameplay:** objednávky, čas, skóre, kolize, ukládání a vozidlo.
+- **Člověk B – World/UI:** mapa, doručovací místa, HUD, provoz, grafika a zvuky.
+- Každý binární Unreal asset má v jednu chvíli jen jednoho vlastníka.
+- Hlavní mapu upravuje Člověk B, BP_SportsCarPawn upravuje Člověk A.
+- Herní pravidla nepatří do Level Blueprintu.
+
+## Stav před zahájením
+
+- [x] Založit Unreal Engine 5 projekt.
+- [x] Přidat testovací mapu.
+- [x] Importovat model vozidla.
+- [x] Vytvořit BP_SportsCarPawn.
+- [x] Implementovat základní ovládání vozidla.
+
+## Etapa 0 – příprava projektu
+
+### Společné
+
+- [ ] **[SETUP-01] Ověřit současný stav vozidla**
+  - Vyzkoušet rozjezd, zatáčení, couvání, kameru a fyzikální kolize.
+  - Zkontrolovat, zda se auto při běžné jízdě nezasekává nebo nepropadá mapou.
+  - Navrhnout vrácení převráceného auta, například klávesou R.
+  - **Hotovo, když:** lze několik minut jezdit bez runtime chyb.
+
+- [ ] **[SETUP-02] Připravit strukturu Content složek**
+  - Vytvořit složky Blueprints/Core, Delivery a Traffic.
+  - Vytvořit složky UI, Data a Levels.
+  - Existující assety přesouvat v Unreal Editoru a následně použít Fix Up Redirectors.
+  - **Hotovo, když:** nové assety mají jasně určené místo a reference nejsou rozbité.
+
+- [ ] **[SETUP-03] Založit hlavní mapu L_DeliveryTown**
+  - Přidat Player Start, základní osvětlení a provizorní podlahu.
+  - Původní test-map ponechat pro izolované testování vozidla.
+  - **Hotovo, když:** novou mapu lze otevřít a samostatně spustit.
+
+- [ ] **[SETUP-04] Nastavit výchozí mapu a GameMode**
+  - Nastavit L_DeliveryTown jako Editor Startup Map a Game Default Map.
+  - Po vytvoření BP_DeliveryGameMode jej nastavit jako výchozí GameMode.
+  - Nastavení ověřit po novém otevření projektu.
+  - **Hotovo, když:** Play i build vždy spustí správnou mapu a vozidlo.
+
+- [ ] **[SETUP-05] Nastavit Git LFS**
+  - Přidat LFS pravidla pro soubory uasset a umap.
+  - Pokud to Git server podporuje, zapnout zamykání těchto souborů.
+  - Domluvit pravidlo, že jeden asset neupravují oba lidé současně.
+  - **Hotovo, když:** nové Unreal assety Git eviduje přes LFS.
+
+- [ ] **[SETUP-06] Dohodnout názvy a rozhraní**
+  - Používat prefixy BP_, WBP_, BPI_, E_, S_, DT_ a L_.
+  - Dohodnout názvy eventů mezi Delivery Managerem, mapou a HUD.
+  - Určit, která data poskytuje gameplay a která UI pouze zobrazuje.
+  - **Hotovo, když:** oba lidé mohou pracovat bez průběžného přejmenovávání assetů.
+
+- [ ] **[SETUP-07] Ověřit čisté spuštění projektu**
+  - Otevřít projekt na druhém počítači nebo z čistého klonu.
+  - Ověřit, že není závislý na lokálních generovaných souborech.
+  - **Hotovo, když:** oba vývojáři spustí stejnou funkční verzi.
+
+### Datový model objednávky
+
+- [ ] **[DATA-01] Vytvořit enum E_DeliveryState**
+  - Přidat stavy Inactive, WaitingForPickup, Delivering, Completed a Failed.
+  - **Hotovo, když:** Delivery Manager umí jednoznačně určit fázi objednávky.
+
+- [ ] **[DATA-02] Vytvořit struct S_DeliveryOrder**
+  - Uložit pickup point, delivery point, TimeLimit, TimeRemaining, BaseReward a stav.
+  - Nastavit bezpečné výchozí hodnoty.
+  - **Hotovo, když:** jedna proměnná obsahuje celý popis aktivní objednávky.
+
+## Etapa 1 – první kompletní zásilka
+
+### Člověk A – Gameplay
+
+- [ ] **[GAME-01] Vytvořit BP_DeliveryGameMode**
+  - Nastavit BP_SportsCarPawn jako výchozí Pawn.
+  - Při startu inicializovat Delivery Manager.
+  - Detailní gameplay logiku ponechat v manageru, ne v GameMode.
+  - **Hotovo, když:** nová hra automaticky vytvoří potřebné gameplay objekty.
+
+- [ ] **[GAME-02] Vytvořit BP_DeliveryManager**
+  - Spravovat aktuální objednávku, čas, skóre a počet doručení.
+  - Připravit funkce CreateOrder, PickupPackage, CompleteOrder a FailOrder.
+  - Zajistit, aby existovala nejvýše jedna aktivní objednávka.
+  - **Hotovo, když:** herní smyčka nepotřebuje logiku v Level Blueprintu.
+
+- [ ] **[GAME-03] Načíst doručovací místa z mapy**
+  - Při startu získat všechny instance BP_DeliveryPoint.
+  - Uložit je do pole a ověřit, že existují alespoň dvě.
+  - Při nedostatku bodů zobrazit srozumitelnou diagnostickou chybu.
+  - **Hotovo, když:** manager zná všechny body umístěné v mapě.
+
+- [ ] **[GAME-04] Generovat náhodnou objednávku**
+  - Náhodně vybrat pickup a odlišný delivery point.
+  - Nastavit počáteční stav, čas a základní odměnu.
+  - Aktivovat pouze pickup marker.
+  - **Hotovo, když:** opakované generování nikdy nevybere stejné místo dvakrát.
+
+- [ ] **[GAME-05] Implementovat převzetí zásilky**
+  - Reagovat na vstup hráčova vozidla do aktivního pickup triggeru.
+  - Ověřit správný bod a stav WaitingForPickup.
+  - Přepnout stav na Delivering, skrýt pickup a aktivovat cíl.
+  - **Hotovo, když:** pickup nelze spustit dvakrát ani na neaktivním místě.
+
+- [ ] **[GAME-06] Implementovat dokončení zásilky**
+  - Přijmout událost pouze ze správného delivery pointu.
+  - Ověřit stav Delivering.
+  - Přičíst odměnu, zvýšit počet zásilek a deaktivovat oba body.
+  - **Hotovo, když:** jedno platné doručení změní skóre právě jednou.
+
+- [ ] **[GAME-07] Automaticky vytvořit další objednávku**
+  - Po krátké prodlevě zavolat CreateOrder.
+  - Během prodlevy zablokovat staré triggery.
+  - Vynulovat stav a čas předchozí objednávky.
+  - **Hotovo, když:** lze bez restartu splnit několik zásilek za sebou.
+
+- [ ] **[GAME-08] Připravit event dispatchery**
+  - Vytvořit OrderCreated, PackagePickedUp, OrderCompleted, OrderFailed a ScoreChanged.
+  - Eventům předat pouze data potřebná pro HUD a mapu.
+  - Každý event vyvolat na jediném jasně definovaném místě.
+  - **Hotovo, když:** UI nemusí stav hry každý frame samo hledat nebo počítat.
+
+- [ ] **[GAME-09] Přidat základní skóre**
+  - Vytvořit CurrentScore a za doručení přidat například 100 bodů.
+  - Po každé změně vyvolat ScoreChanged.
+  - **Hotovo, když:** každé doručení zvýší skóre o přesně definovanou hodnotu.
+
+- [ ] **[GAME-10] Přidat časový limit**
+  - Při vytvoření objednávky nastavit TimeRemaining.
+  - Odpočet spustit až při převzetí zásilky.
+  - Zastavit jej po dokončení nebo selhání.
+  - Pro gameplay použít timer, ne Tick ve widgetu.
+  - **Hotovo, když:** čas běží jen během doručování a neklesne pod nulu.
+
+### Člověk B – World/UI
+
+- [ ] **[MAP-01] Vytvořit blockout města**
+  - Navrhnout malou uzavřenou silniční síť.
+  - Přidat křižovatky, kratší i delší cesty a místa pro otočení.
+  - Neřešit finální grafiku; prioritou je měřítko a průjezdnost.
+  - **Hotovo, když:** všechny části mapy jsou propojené a sjízdné.
+
+- [ ] **[MAP-02] Vytvořit BP_DeliveryPoint**
+  - Přidat trigger, viditelný marker a identifikaci místa.
+  - Vytvořit funkce pro režim pickup, delivery a inactive.
+  - Trigger nechat reagovat pouze na hráčovo vozidlo.
+  - Blueprint nesmí sám měnit skóre nebo generovat objednávku.
+  - **Hotovo, když:** jeden Blueprint lze použít pro oba typy cíle.
+
+- [ ] **[MAP-03] Rozmístit první doručovací místa**
+  - Umístit alespoň 6–8 instancí BP_DeliveryPoint.
+  - Vyhnout se úzkým místům, obrubníkům a středu provozu.
+  - Každý bod vyzkoušet příjezdem a odjezdem autem.
+  - **Hotovo, když:** všechny body lze spolehlivě aktivovat vozidlem.
+
+- [ ] **[MAP-04] Odlišit pickup a delivery**
+  - Použít rozdílnou barvu, ikonu nebo světelný efekt.
+  - Neaktivní body skrýt nebo výrazně potlačit.
+  - Ověřit čitelnost z kamery za vozidlem.
+  - **Hotovo, když:** hráč okamžitě pozná, kam má jet.
+
+- [ ] **[UI-01] Vytvořit WBP_DeliveryHUD**
+  - Vyhradit místo pro cíl, čas, skóre a počet zásilek.
+  - Zajistit čitelnost proti světlému i tmavému pozadí.
+  - Widget přidat do viewportu pouze jednou.
+  - **Hotovo, když:** HUD je vidět po celou hru a nepřekáží při řízení.
+
+- [ ] **[UI-02] Napojit HUD na stav objednávky**
+  - Po OrderCreated zobrazit instrukci k vyzvednutí.
+  - Po PackagePickedUp změnit instrukci na doručení.
+  - Po dokončení nebo selhání zobrazit krátkou zprávu.
+  - **Hotovo, když:** text vždy odpovídá stavu Delivery Manageru.
+
+- [ ] **[UI-03] Zobrazit čas**
+  - Čas formátovat jako celé sekundy nebo MM:SS.
+  - Hodnotu pouze číst z gameplay systému; UI ji samo nepočítá.
+  - **Hotovo, když:** HUD a Delivery Manager ukazují stejnou hodnotu.
+
+- [ ] **[UI-04] Zobrazit skóre a počet zásilek**
+  - Aktualizovat skóre přes ScoreChanged.
+  - Po doručení zvýšit zobrazený počet zásilek.
+  - Při nové hře nastavit správné výchozí hodnoty.
+  - **Hotovo, když:** restart nezobrazí data z minulé hry.
+
+- [ ] **[UI-05] Přidat navigaci k cíli**
+  - Přidat world-space marker nebo šipku ukazující směr.
+  - Navázat ji na právě aktivní pickup nebo delivery point.
+  - Skrýt ji, pokud není objednávka aktivní.
+  - **Hotovo, když:** hráč najde cíl i bez znalosti mapy.
+
+### Integrační bod 1 – vertical slice
+
+- [ ] Hra po spuštění vytvoří právě jednu objednávku.
+- [ ] Zásilku lze převzít pouze na aktivním pickup místě.
+- [ ] Po převzetí se aktivuje správný delivery cíl.
+- [ ] Doručení přidá body právě jednou.
+- [ ] Po doručení vznikne nová platná objednávka.
+- [ ] HUD odpovídá stavu, času a skóre manageru.
+- [ ] Celý průchod proběhne bez Blueprint runtime errorů.
+
+## Etapa 2 – dokončení MVP
+
+### Člověk A – Gameplay
+
+- [ ] **[SCORE-01] Přidat bonus za rychlé doručení**
+  - Použít jednoduchý vzorec, například 100 + zbývající sekundy krát 2.
+  - Bonus vypočítat pouze jednou při dokončení.
+  - Koeficienty ponechat editovatelné pro balancování.
+  - **Hotovo, když:** rychlejší doručení stejné trasy přinese více bodů.
+
+- [ ] **[SCORE-02] Přidat penalizaci za kolize**
+  - Zachytit kolizi auta s relevantní překážkou nebo provozem.
+  - Podle síly impulzu nebo rychlosti ignorovat lehké dotyky.
+  - Odečíst pevnou nebo odstupňovanou hodnotu a informovat HUD.
+  - **Hotovo, když:** neopatrná jízda měřitelně sníží skóre.
+
+- [ ] **[SCORE-03] Ošetřit opakovanou penalizaci**
+  - Po nárazu spustit cooldown přibližně 0,75 sekundy.
+  - Během cooldownu ignorovat hit eventy stejné nehody.
+  - Skóre nenechat klesnout pod nulu.
+  - **Hotovo, když:** opření auta o objekt neodečítá body každý frame.
+
+- [ ] **[TIME-01] Zpracovat vypršení času**
+  - Při nule nastavit stav Failed.
+  - Deaktivovat delivery pointy a zastavit timer.
+  - Zablokovat opožděné dokončení a vyvolat OrderFailed.
+  - **Hotovo, když:** po vypršení času nelze zásilku dokončit.
+
+- [ ] **[GAME-11] Přidat konec a restart hry**
+  - Po selhání zastavit běžnou gameplay smyčku.
+  - Umožnit restart přes UI.
+  - Vynulovat skóre, počet zásilek, čas a stav objednávky.
+  - **Hotovo, když:** několik restartů nevytvoří duplicitní objekty, timery ani widgety.
+
+- [ ] **[GAME-12] Nastavit čas podle délky trasy**
+  - Změřit vzdálenost pickup–delivery nebo použít kategorie tras.
+  - Přidat minimální čas a rezervu pro zatáčení a provoz.
+  - Parametry ponechat editovatelné.
+  - **Hotovo, když:** krátké trasy nejsou triviální a dlouhé nejsou nesplnitelné.
+
+- [ ] **[SAVE-01] Ukládat nejlepší skóre**
+  - Vytvořit SaveGame Blueprint s hodnotou HighScore.
+  - Při startu načíst existující slot nebo vytvořit nový.
+  - Na konci uložit pouze překonaný rekord.
+  - **Hotovo, když:** rekord zůstane uložený po restartu editoru nebo buildu.
+
+### Člověk B – World/UI
+
+- [ ] **[MAP-05] Nahradit blockout low-poly prostředím**
+  - Postupně přidat domy, silnice, parky a dekorace.
+  - Zachovat otestované rozměry silnic a průjezdnost.
+  - Dekorace neumisťovat do gameplay Blueprintů.
+  - **Hotovo, když:** mapa působí jako město a herní smyčka stále funguje.
+
+- [ ] **[MAP-06] Doplnit alternativní trasy**
+  - Vytvořit kratší riskantní a delší bezpečnější cesty.
+  - Přidat orientační body nebo barevně odlišné části města.
+  - Odstranit slepá místa, ze kterých se auto obtížně vrací.
+  - **Hotovo, když:** hráč se může rozhodovat mezi více cestami.
+
+- [ ] **[MAP-07] Rozšířit doručovací místa**
+  - Připravit přibližně 10–15 bodů s různými vzdálenostmi.
+  - Rozložit je po celé mapě.
+  - Každý bod samostatně projet a ověřit.
+  - **Hotovo, když:** objednávky využívají celou mapu a rychle se neopakují.
+
+- [ ] **[MAP-08] Přidat překážky**
+  - Použít značky, popelnice, ploty nebo zaparkovaná auta.
+  - Nastavit jednoduché a spolehlivé kolize.
+  - Neblokovat delivery triggery ani povinné průjezdy.
+  - **Hotovo, když:** překážky podporují opatrnou jízdu a nejsou nespravedlivé.
+
+- [ ] **[UI-06] Zvýraznit docházející čas**
+  - Při nízkém čase změnit barvu nebo přidat pulzování.
+  - Volitelný zvuk přehrát jen jednou.
+  - Efekt odstranit po dokončení, selhání a restartu.
+  - **Hotovo, když:** hráč si hrozícího konce všimne bez soustředění na číslo.
+
+- [ ] **[UI-07] Přidat odezvu změny skóre**
+  - Krátce zobrazit přičtené body po doručení.
+  - Odlišně zobrazit odečtené body po nárazu.
+  - Zabránit překrývání několika animací.
+  - **Hotovo, když:** hráč vždy pozná důvod změny skóre.
+
+- [ ] **[UI-08] Vytvořit obrazovku konce hry**
+  - Zobrazit konečné skóre, počet zásilek a rekord.
+  - Přidat tlačítko pro novou hru a případně ukončení.
+  - Správně přepnout kurzor a ovládání UI.
+  - **Hotovo, když:** po selhání lze hru bez problémů restartovat.
+
+- [ ] **[AI-01] Vytvořit vozidlo provozu**
+  - Připravit jednoduchý traffic actor oddělený od hráčova auta.
+  - Vést jej po spline nebo seznamu bodů konstantní rychlostí.
+  - Na konci trasy bezpečně pokračovat ve smyčce.
+  - **Hotovo, když:** jedno AI auto opakovaně projede trasu bez opuštění silnice.
+
+- [ ] **[AI-02] Přidat více tras a reakci na překážky**
+  - Přidat několik tras s omezeným počtem vozidel.
+  - Před auto přidat detekci překážky.
+  - Při překážce zpomalit nebo zastavit a poté pokračovat.
+  - **Hotovo, když:** provoz mapu oživuje, ale nevytváří trvalé zácpy.
+
+- [ ] **[AUDIO-01] Přidat základní zvuky**
+  - Přidat zvuk převzetí, doručení, penalizace a selhání.
+  - Nastavit hlasitost vůči motoru auta.
+  - Zabránit vícenásobnému přehrání jednoho eventu.
+  - **Hotovo, když:** důležité změny stavu mají jasnou zvukovou odezvu.
+
+### Integrační bod 2 – kompletní MVP
+
+- [ ] HUD a gameplay používají stejný čas.
+- [ ] Rychlejší doručení stejné trasy přinese více bodů.
+- [ ] Slabá kolize neodečte body a silná ano.
+- [ ] Jedna nehoda nespustí opakovanou penalizaci.
+- [ ] Vypršení času ukončí hru a zobrazí výsledek.
+- [ ] Restart vytvoří čistou novou hru.
+- [ ] Rekord zůstane zachovaný po novém spuštění.
+- [ ] Všechna doručovací místa jsou dosažitelná.
+- [ ] Provoz neblokuje kritická místa.
+
+## Etapa 3 – dokončení a odevzdání
+
+### Člověk A – Gameplay a build
+
+- [ ] **[POLISH-01] Ošetřit chybové stavy**
+  - Zabránit stejnému pickup a delivery bodu a více objednávkám současně.
+  - Ošetřit smazaný nebo neplatný delivery point.
+  - Odstranit nebo skrýt dočasné diagnostické výpisy.
+  - **Hotovo, když:** opakované hraní nevytvoří neplatný stav ani runtime error.
+
+- [ ] **[POLISH-02] Vyvážit skóre a čas**
+  - Zapsat výsledky několika jízd na krátké a dlouhé trase.
+  - Upravit odměnu, bonus, čas a kolizní penalizaci.
+  - Ověřit rovnováhu mezi rychlostí a opatrností.
+  - **Hotovo, když:** riskantní jízda není vždy nejlepší strategie.
+
+- [ ] **[BUILD-01] Vytvořit samostatný build**
+  - Nastavit platformu, název projektu a mapy pro packaging.
+  - Spustit Development build mimo Unreal Editor.
+  - Ověřit vstupy, ukládání a načtení správné mapy.
+  - **Hotovo, když:** hra funguje na cílovém počítači bez editoru.
+
+- [ ] **[BUILD-02] Připravit finální build**
+  - Opravit chyby nalezené v packaged verzi.
+  - Odstranit debug zprávy a vývojové ovládání.
+  - Vytvořit srozumitelně pojmenovaný archiv.
+  - **Hotovo, když:** archiv lze rozbalit a hru přímo spustit.
+
+### Člověk B – prezentace a optimalizace
+
+- [ ] **[POLISH-03] Opravit problémy mapy**
+  - Projet všechny silnice a delivery pointy.
+  - Opravit neviditelné kolize, mezery, obrubníky a místa zaseknutí.
+  - Zkontrolovat bezpečný Player Start.
+  - **Hotovo, když:** běžnou jízdou nelze snadno opustit nebo rozbít mapu.
+
+- [ ] **[POLISH-04] Dokončit navigaci a UI**
+  - Zkontrolovat markery ze všech částí mapy.
+  - Přidat hlavní menu a stručné instrukce ovládání.
+  - Sjednotit barvy, fonty a velikosti HUD.
+  - **Hotovo, když:** nový hráč zvládne hru bez ústního vysvětlování.
+
+- [ ] **[POLISH-05] Zkontrolovat výkon**
+  - Sledovat FPS v nejnáročnější části mapy.
+  - Omezit traffic a zbytečně složité kolize.
+  - U opakovaných dekorací podle potřeby použít instancing.
+  - **Hotovo, když:** hra na cílovém počítači běží bez výrazných propadů.
+
+- [ ] **[PRESENT-01] Připravit prezentaci**
+  - Zachytit screenshot mapy, HUD, pickup fáze a doručení.
+  - Natočit krátký průchod celou herní smyčkou.
+  - Připravit přehled rozdělení práce obou členů.
+  - **Hotovo, když:** lze během několika minut ukázat koncept i funkční výsledek.
+
+### Finální společné testy
+
+- [ ] Odehrát alespoň jednu desetiminutovou hru bez runtime chyby.
+- [ ] Ověřit, že pickup a delivery nikdy nejsou stejné místo.
+- [ ] Otestovat slabou, silnou a opakovanou kolizi.
+- [ ] Ověřit konec hry při vypršení času.
+- [ ] Ověřit několik restartů za sebou.
+- [ ] Ověřit rekord po restartu aplikace.
+- [ ] Projet všechny delivery pointy a trasy provozu.
+- [ ] Ověřit všechno ovládání v samostatném buildu.
+- [ ] Ověřit správnou výchozí mapu a GameMode.
+- [ ] Zapsat známé chyby, které se nestihnou opravit.
+- [ ] Finální build ověřit na jiném počítači.
+
+## Volitelná rozšíření
+
+Začít je řešit až po dokončení a otestování celého MVP.
+
+- [ ] **Různé typy zásilek**
+  - Expresní zásilka má kratší čas a vyšší odměnu.
+  - Křehká zásilka má větší penalizaci za kolize.
+  - Těžká zásilka může ovlivnit ovládání vozidla.
+
+- [ ] **Více současných objednávek**
+  - Přidat seznam objednávek do HUD.
+  - Oddělit timer a cíle jednotlivých zásilek.
+
+- [ ] **Rostoucí obtížnost**
+  - Postupně zkracovat čas nebo zvyšovat provoz.
+  - Nastavit horní limit, aby hra zůstala hratelná.
+
+- [ ] **Peníze a vylepšení vozidla**
+  - Oddělit peníze od výsledného skóre.
+  - Přidat upgrady rychlosti, akcelerace nebo ovladatelnosti.
+  - Nákupy ukládat pomocí SaveGame.
+
+- [ ] **Více vozidel**
+  - Připravit společný rodičovský Vehicle Blueprint.
+  - Přidat výběr vozidla a rozdílné vlastnosti.
+
+- [ ] **Rozšíření prostředí**
+  - Přidat další část města, počasí nebo denní dobu.
+  - Ověřit dopad na výkon a čitelnost trasy.
+
+## Pravidla pracovního postupu
+
+- [ ] Ke zpracovávanému ID dopsat jméno řešitele.
+- [ ] Pro každou větší oblast použít samostatnou Git větev.
+- [ ] Dělat malé commity s ID úkolu, například GAME-04 Generate delivery order.
+- [ ] Integrovat změny alespoň jednou denně.
+- [ ] Před úpravou sdíleného uasset nebo umap souboru se domluvit.
+- [ ] Nepoužívat názvy jako NewBlueprint, Test2 nebo FinalFinal.
+- [ ] Úkol odškrtnout až po splnění podbodů a testu v Play In Editor.
+- [ ] Integrační bod odškrtnout až po společném otestování.
