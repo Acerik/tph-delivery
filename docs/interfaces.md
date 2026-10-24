@@ -18,7 +18,7 @@ Manager poskytuje funkce:
 
 - `CreateOrder`
 - `PickupPackage(PickupPoint)` – přijme pouze aktivní pickup ve stavu `WaitingForPickup`, přepne objednávku na `Delivering` a aktivuje delivery marker
-- `CompleteOrder`
+- `CompleteOrder(DeliveryPoint)` – přijme pouze skutečný delivery point aktivní objednávky ve stavu `Delivering`, přičte `BaseReward` právě jednou, zvýší počet doručení, nastaví stav `Completed` a deaktivuje oba body
 - `FailOrder`
 
 Manager vlastní:

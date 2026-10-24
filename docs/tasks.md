@@ -45,9 +45,9 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Nastavení ověřit po novém otevření projektu.
   - **Hotovo, když:** Play i build vždy spustí správnou mapu a vozidlo.
 
-- [x] **[SETUP-05] Nastavit Git LFS** *(uasset a umap jsou LFS + lockable)*
+- [x] **[SETUP-05] Nastavit Git LFS** *(uasset a umap jsou v LFS; automatické zamykání je vypnuté)*
   - Přidat LFS pravidla pro soubory uasset a umap.
-  - Zamykání je zapnuté atributem lockable; vzdálený GitHub zámek vyžaduje přihlášeného uživatele.
+  - Automatické LFS zamykání je vypnuté, aby Unreal mohl assety ukládat bez read-only blokace.
   - Domluvit pravidlo, že jeden asset neupravují oba lidé současně.
   - **Hotovo, když:** nové Unreal assety Git eviduje přes LFS.
 
@@ -107,7 +107,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Přepnout stav na Delivering, skrýt pickup a aktivovat cíl.
   - **Hotovo, když:** pickup nelze spustit dvakrát ani na neaktivním místě.
 
-- [ ] **[GAME-06] Implementovat dokončení zásilky**
+- [x] **[GAME-06] Implementovat dokončení zásilky** *(správný cíl, stav Delivering, jednorázová odměna i deaktivace markerů ověřeny v PIE přes Unreal MCP)*
   - Přijmout událost pouze ze správného delivery pointu.
   - Ověřit stav Delivering.
   - Přičíst odměnu, zvýšit počet zásilek a deaktivovat oba body.
