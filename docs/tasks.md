@@ -22,36 +22,36 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Společné
 
-- [ ] **[SETUP-01] Ověřit současný stav vozidla**
+- [ ] **[SETUP-01] Ověřit současný stav vozidla** *(základní jízda a pohyb fungují)*
   - Vyzkoušet rozjezd, zatáčení, couvání, kameru a fyzikální kolize.
   - Zkontrolovat, zda se auto při běžné jízdě nezasekává nebo nepropadá mapou.
   - Navrhnout vrácení převráceného auta, například klávesou R.
   - **Hotovo, když:** lze několik minut jezdit bez runtime chyb.
 
-- [ ] **[SETUP-02] Připravit strukturu Content složek**
+- [x] **[SETUP-02] Připravit strukturu Content složek**
   - Vytvořit složky Blueprints/Core, Delivery a Traffic.
   - Vytvořit složky UI, Data a Levels.
-  - Existující assety přesouvat v Unreal Editoru a následně použít Fix Up Redirectors.
+  - Existující assety přesouvat v Unreal Editoru a následně použít Fix Up Redirectors; v této etapě nebylo nutné žádné existující assety přesunout.
   - **Hotovo, když:** nové assety mají jasně určené místo a reference nejsou rozbité.
 
-- [ ] **[SETUP-03] Založit hlavní mapu L_DeliveryTown**
+- [x] **[SETUP-03] Založit hlavní mapu L_DeliveryTown** *(vytvořeno a ověřeno přes Unreal MCP)*
   - Přidat Player Start, základní osvětlení a provizorní podlahu.
   - Původní test-map ponechat pro izolované testování vozidla.
   - **Hotovo, když:** novou mapu lze otevřít a samostatně spustit.
 
-- [ ] **[SETUP-04] Nastavit výchozí mapu a GameMode**
+- [ ] **[SETUP-04] Nastavit výchozí mapu a GameMode** *(konfigurace a PIE test hotové přes Unreal MCP, zbývá kontrola po restartu editoru)*
   - Nastavit L_DeliveryTown jako Editor Startup Map a Game Default Map.
   - Po vytvoření BP_DeliveryGameMode jej nastavit jako výchozí GameMode.
   - Nastavení ověřit po novém otevření projektu.
   - **Hotovo, když:** Play i build vždy spustí správnou mapu a vozidlo.
 
-- [ ] **[SETUP-05] Nastavit Git LFS**
+- [x] **[SETUP-05] Nastavit Git LFS** *(uasset a umap jsou LFS + lockable)*
   - Přidat LFS pravidla pro soubory uasset a umap.
-  - Pokud to Git server podporuje, zapnout zamykání těchto souborů.
+  - Zamykání je zapnuté atributem lockable; vzdálený GitHub zámek vyžaduje přihlášeného uživatele.
   - Domluvit pravidlo, že jeden asset neupravují oba lidé současně.
   - **Hotovo, když:** nové Unreal assety Git eviduje přes LFS.
 
-- [ ] **[SETUP-06] Dohodnout názvy a rozhraní**
+- [x] **[SETUP-06] Dohodnout názvy a rozhraní** *(konvence a rozhraní jsou v docs/interfaces.md)*
   - Používat prefixy BP_, WBP_, BPI_, E_, S_, DT_ a L_.
   - Dohodnout názvy eventů mezi Delivery Managerem, mapou a HUD.
   - Určit, která data poskytuje gameplay a která UI pouze zobrazuje.
@@ -64,11 +64,11 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Datový model objednávky
 
-- [ ] **[DATA-01] Vytvořit enum E_DeliveryState**
+- [x] **[DATA-01] Vytvořit enum E_DeliveryState** *(vytvořeno a ověřeno přes Unreal MCP)*
   - Přidat stavy Inactive, WaitingForPickup, Delivering, Completed a Failed.
   - **Hotovo, když:** Delivery Manager umí jednoznačně určit fázi objednávky.
 
-- [ ] **[DATA-02] Vytvořit struct S_DeliveryOrder**
+- [x] **[DATA-02] Vytvořit struct S_DeliveryOrder** *(vytvořeno a ověřeno přes Unreal MCP)*
   - Uložit pickup point, delivery point, TimeLimit, TimeRemaining, BaseReward a stav.
   - Nastavit bezpečné výchozí hodnoty.
   - **Hotovo, když:** jedna proměnná obsahuje celý popis aktivní objednávky.
@@ -77,31 +77,31 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Člověk A – Gameplay
 
-- [ ] **[GAME-01] Vytvořit BP_DeliveryGameMode**
+- [x] **[GAME-01] Vytvořit BP_DeliveryGameMode** *(výchozí Pawn a inicializace manageru ověřeny v PIE)*
   - Nastavit BP_SportsCarPawn jako výchozí Pawn.
   - Při startu inicializovat Delivery Manager.
   - Detailní gameplay logiku ponechat v manageru, ne v GameMode.
   - **Hotovo, když:** nová hra automaticky vytvoří potřebné gameplay objekty.
 
-- [ ] **[GAME-02] Vytvořit BP_DeliveryManager**
+- [x] **[GAME-02] Vytvořit BP_DeliveryManager** *(stav, funkce a omezení jedné aktivní objednávky ověřeny v PIE)*
   - Spravovat aktuální objednávku, čas, skóre a počet doručení.
   - Připravit funkce CreateOrder, PickupPackage, CompleteOrder a FailOrder.
   - Zajistit, aby existovala nejvýše jedna aktivní objednávka.
   - **Hotovo, když:** herní smyčka nepotřebuje logiku v Level Blueprintu.
 
-- [ ] **[GAME-03] Načíst doručovací místa z mapy**
+- [x] **[GAME-03] Načíst doručovací místa z mapy** *(načtení pole, kontrola minima a diagnostika ověřeny v PIE přes Unreal MCP)*
   - Při startu získat všechny instance BP_DeliveryPoint.
   - Uložit je do pole a ověřit, že existují alespoň dvě.
   - Při nedostatku bodů zobrazit srozumitelnou diagnostickou chybu.
   - **Hotovo, když:** manager zná všechny body umístěné v mapě.
 
-- [ ] **[GAME-04] Generovat náhodnou objednávku**
+- [x] **[GAME-04] Generovat náhodnou objednávku** *(odlišné body, výchozí hodnoty a jediný aktivní pickup marker ověřeny opakovaně v PIE)*
   - Náhodně vybrat pickup a odlišný delivery point.
   - Nastavit počáteční stav, čas a základní odměnu.
   - Aktivovat pouze pickup marker.
   - **Hotovo, když:** opakované generování nikdy nevybere stejné místo dvakrát.
 
-- [ ] **[GAME-05] Implementovat převzetí zásilky**
+- [x] **[GAME-05] Implementovat převzetí zásilky** *(vehicle trigger, validace bodu a stavu i přepnutí markerů ověřeny v PIE přes Unreal MCP)*
   - Reagovat na vstup hráčova vozidla do aktivního pickup triggeru.
   - Ověřit správný bod a stav WaitingForPickup.
   - Přepnout stav na Delivering, skrýt pickup a aktivovat cíl.
@@ -423,7 +423,6 @@ Začít je řešit až po dokončení a otestování celého MVP.
 
 ## Pravidla pracovního postupu
 
-- [ ] Ke zpracovávanému ID dopsat jméno řešitele.
 - [ ] Pro každou větší oblast použít samostatnou Git větev.
 - [ ] Dělat malé commity s ID úkolu, například GAME-04 Generate delivery order.
 - [ ] Integrovat změny alespoň jednou denně.
