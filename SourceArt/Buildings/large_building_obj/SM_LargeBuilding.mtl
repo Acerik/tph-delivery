@@ -1,0 +1,27 @@
+newmtl border
+Ka 0 0 0
+Kd 0.28 0.29 0.33
+Ks 0 0 0
+Ns 1
+d 1
+
+newmtl _defaultMat
+Ka 0 0 0
+Kd 0.55 0.55 0.55
+Ks 0 0 0
+Ns 1
+d 1
+
+newmtl window
+Ka 0 0 0
+Kd 0.51 0.77 1
+Ks 0 0 0
+Ns 1
+d 1
+
+newmtl door
+Ka 0 0 0
+Kd 0.12 0.13 0.17
+Ks 0 0 0
+Ns 1
+d 1
