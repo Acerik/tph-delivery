@@ -139,13 +139,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Člověk B – World/UI
 
-- [ ] **[MAP-01] Vytvořit blockout města**
+- [X] **[MAP-01] Vytvořit blockout města**
   - Navrhnout malou uzavřenou silniční síť.
   - Přidat křižovatky, kratší i delší cesty a místa pro otočení.
   - Neřešit finální grafiku; prioritou je měřítko a průjezdnost.
   - **Hotovo, když:** všechny části mapy jsou propojené a sjízdné.
 
-- [ ] **[MAP-02] Vytvořit BP_DeliveryPoint**
+- [X] **[MAP-02] Vytvořit BP_DeliveryPoint**
   - Přidat trigger, viditelný marker a identifikaci místa.
   - Vytvořit funkce pro režim pickup, delivery a inactive.
   - Trigger nechat reagovat pouze na hráčovo vozidlo.
@@ -158,7 +158,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Každý bod vyzkoušet příjezdem a odjezdem autem.
   - **Hotovo, když:** všechny body lze spolehlivě aktivovat vozidlem.
 
-- [ ] **[MAP-04] Odlišit pickup a delivery**
+- [X] **[MAP-04] Odlišit pickup a delivery**
   - Použít rozdílnou barvu, ikonu nebo světelný efekt.
   - Neaktivní body skrýt nebo výrazně potlačit.
   - Ověřit čitelnost z kamery za vozidlem.
@@ -195,11 +195,11 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Integrační bod 1 – vertical slice
 
-- [ ] Hra po spuštění vytvoří právě jednu objednávku.
-- [ ] Zásilku lze převzít pouze na aktivním pickup místě.
-- [ ] Po převzetí se aktivuje správný delivery cíl.
-- [ ] Doručení přidá body právě jednou.
-- [ ] Po doručení vznikne nová platná objednávka.
+- [X] Hra po spuštění vytvoří právě jednu objednávku.
+- [X] Zásilku lze převzít pouze na aktivním pickup místě.
+- [X] Po převzetí se aktivuje správný delivery cíl.
+- [X] Doručení přidá body právě jednou.
+- [X] Po doručení vznikne nová platná objednávka.
 - [ ] HUD odpovídá stavu, času a skóre manageru.
 - [ ] Celý průchod proběhne bez Blueprint runtime errorů.
 

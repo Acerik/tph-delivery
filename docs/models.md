@@ -1,9 +1,20 @@
 # Models
 
+Model priority
+FBX -> GLB -> OBJ
+
 ## Used
 [Roads](https://poly.pizza/m/5BPCPOycxC)
 [Hospital](https://poly.pizza/m/asNvyjkcSG1)
 [Building](https://poly.pizza/m/ppwtREejXg)
+[Bar](https://poly.pizza/m/cr_gfObT2-R)
+[Fence](https://poly.pizza/m/ZSQMyIqPTz)
+[Tree1](https://poly.pizza/m/WgTSzX9vyk)
+[Tree2](https://poly.pizza/m/5vv8rSYAv1)
+[Metal Fence](https://poly.pizza/m/qWKhREFj7H)
 
 ## Ideas
 
+[City Pack](https://poly.pizza/bundle/City-Pack-q11onRvPoJ)
+[City Pack 2](https://poly.pizza/bundle/City-Pack-kJqRAIGsw0)
+[Trees](https://poly.pizza/bundle/Tree-Collection-zdry8l7ugJ)
