@@ -113,7 +113,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Přičíst odměnu, zvýšit počet zásilek a deaktivovat oba body.
   - **Hotovo, když:** jedno platné doručení změní skóre právě jednou.
 
-- [ ] **[GAME-07] Automaticky vytvořit další objednávku**
+- [x] **[GAME-07] Automaticky vytvořit další objednávku** *(dvousekundová prodleva, blokace triggerů, reset objednávky a dva navazující cykly ověřeny v PIE přes Unreal MCP)*
   - Po krátké prodlevě zavolat CreateOrder.
   - Během prodlevy zablokovat staré triggery.
   - Vynulovat stav a čas předchozí objednávky.
