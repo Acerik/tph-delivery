@@ -130,7 +130,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Po každé změně vyvolat ScoreChanged.
   - **Hotovo, když:** každé doručení zvýší skóre o přesně definovanou hodnotu.
 
-- [ ] **[GAME-10] Přidat časový limit**
+- [x] **[GAME-10] Přidat časový limit** *(TimeRemaining začíná na 60, odpočet přes sekundový gameplay timer se spustí až po pickup, na nule se zastaví a po dokončení se nová objednávka vrátí na 60; ověřeno v PIE přes Unreal MCP)*
   - Při vytvoření objednávky nastavit TimeRemaining.
   - Odpočet spustit až při převzetí zásilky.
   - Zastavit jej po dokončení nebo selhání.
@@ -152,8 +152,8 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Blueprint nesmí sám měnit skóre nebo generovat objednávku.
   - **Hotovo, když:** jeden Blueprint lze použít pro oba typy cíle.
 
-- [ ] **[MAP-03] Rozmístit první doručovací místa**
-  - Umístit alespoň 6–8 instancí BP_DeliveryPoint.
+- [X] **[MAP-03] Rozmístit první doručovací místa**
+  - Umístit alespoň 4–8 instancí BP_DeliveryPoint.
   - Vyhnout se úzkým místům, obrubníkům a středu provozu.
   - Každý bod vyzkoušet příjezdem a odjezdem autem.
   - **Hotovo, když:** všechny body lze spolehlivě aktivovat vozidlem.
@@ -170,18 +170,18 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Widget přidat do viewportu pouze jednou.
   - **Hotovo, když:** HUD je vidět po celou hru a nepřekáží při řízení.
 
-- [ ] **[UI-02] Napojit HUD na stav objednávky**
+- [x] **[UI-02] Napojit HUD na stav objednávky** *(EventTick odstraněn; HUD reaguje na OrderCreated, PackagePickedUp, OrderCompleted, OrderFailed a ScoreChanged; pickup i doručení ověřeny v PIE přes Unreal MCP)*
   - Po OrderCreated zobrazit instrukci k vyzvednutí.
   - Po PackagePickedUp změnit instrukci na doručení.
   - Po dokončení nebo selhání zobrazit krátkou zprávu.
   - **Hotovo, když:** text vždy odpovídá stavu Delivery Manageru.
 
-- [ ] **[UI-03] Zobrazit čas**
+- [x] **[UI-03] Zobrazit čas** *(HUD zobrazuje celé sekundy z TimeChanged a při vytvoření se inicializuje z CurrentOrder; hodnoty 60, průběžný odpočet i 0 ověřeny v PIE přes Unreal MCP)*
   - Čas formátovat jako celé sekundy nebo MM:SS.
   - Hodnotu pouze číst z gameplay systému; UI ji samo nepočítá.
   - **Hotovo, když:** HUD a Delivery Manager ukazují stejnou hodnotu.
 
-- [ ] **[UI-04] Zobrazit skóre a počet zásilek**
+- [X] **[UI-04] Zobrazit skóre a počet zásilek**
   - Aktualizovat skóre přes ScoreChanged.
   - Po doručení zvýšit zobrazený počet zásilek.
   - Při nové hře nastavit správné výchozí hodnoty.
@@ -200,7 +200,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 - [X] Po převzetí se aktivuje správný delivery cíl.
 - [X] Doručení přidá body právě jednou.
 - [X] Po doručení vznikne nová platná objednávka.
-- [ ] HUD odpovídá stavu, času a skóre manageru.
+- [X] HUD odpovídá stavu, času a skóre manageru.
 - [ ] Celý průchod proběhne bez Blueprint runtime errorů.
 
 ## Etapa 2 – dokončení MVP

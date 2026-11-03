@@ -20,6 +20,7 @@ Manager poskytuje funkce:
 - `PickupPackage(PickupPoint)` – přijme pouze aktivní pickup ve stavu `WaitingForPickup`, přepne objednávku na `Delivering` a aktivuje delivery marker
 - `CompleteOrder(DeliveryPoint)` – přijme pouze skutečný delivery point aktivní objednávky ve stavu `Delivering`, přičte `BaseReward` právě jednou, zvýší počet doručení, deaktivuje oba body, vynuluje čas a stav objednávky a po dvousekundové prodlevě zavolá `CreateOrder`
 - `FailOrder`
+- `UpdateDeliveryTimer` – jednou za sekundu snižuje `TimeRemaining` pouze ve stavu `Delivering`, hodnotu omezí minimálně na `0` a na nule timer zastaví
 
 Manager vlastní:
 
@@ -40,15 +41,19 @@ Pro napojení mapy a HUD manager vyvolává event dispatchery:
 - `OrderCompleted(CompletedDeliveries: int)` – jednou po platném doručení a zvýšení počtu zásilek
 - `OrderFailed()` – jednou při platném selhání aktivní objednávky
 - `ScoreChanged(NewScore: int)` – po změně skóre, aktuálně jednou při platném doručení
+- `TimeChanged(SecondsRemaining: int)` – po vytvoření objednávky a při každém kroku časovače; časovač se spustí až po platném převzetí a ruší se při dokončení i selhání
 
 ## Dočasný jednoduchý HUD
 
 `WBP_DeliveryHUD` má na tmavém poloprůhledném panelu vyhrazené řádky pro
 stav/cíl, čas, skóre a počet dokončených zásilek. `BP_DeliveryGameMode` jej při
-`BeginPlay` vytvoří a přidá do viewportu právě jednou. Pro rychlou prototypovou
-verzi widget stav, skóre a počet zásilek čte z `BP_DeliveryManager` v
-`EventTick`; při implementaci `UI-02` se má toto napojení nahradit existujícími
-event dispatchery. `Txt_Time` je připravený jako Blueprint proměnná pro
-pozdější napojení časovače v `UI-03`.
+`BeginPlay` vytvoří a přidá do viewportu právě jednou. Widget při
+`EventConstruct` jednou najde `BP_DeliveryManager`, načte výchozí hodnoty a
+naváže handlery na `OrderCreated`, `PackagePickedUp`, `OrderCompleted`,
+`OrderFailed`, `ScoreChanged` a `TimeChanged`; průběžný `EventTick` už nepoužívá. Stavový text
+ukazuje instrukci k vyzvednutí nebo doručení a krátkou zprávu po dokončení či
+selhání. `Txt_Time` zobrazuje `SecondsRemaining` jako celé sekundy a při
+`EventConstruct` se nejdřív inicializuje z `CurrentOrder.TimeRemaining`, takže
+HUD čas sám nepočítá.
 
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.
