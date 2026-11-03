@@ -119,13 +119,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Vynulovat stav a čas předchozí objednávky.
   - **Hotovo, když:** lze bez restartu splnit několik zásilek za sebou.
 
-- [ ] **[GAME-08] Připravit event dispatchery**
+- [x] **[GAME-08] Připravit event dispatchery** *(vytvořeny, napojeny na jediné úspěšné větve a ověřeny v PIE přes Unreal MCP)*
   - Vytvořit OrderCreated, PackagePickedUp, OrderCompleted, OrderFailed a ScoreChanged.
   - Eventům předat pouze data potřebná pro HUD a mapu.
   - Každý event vyvolat na jediném jasně definovaném místě.
   - **Hotovo, když:** UI nemusí stav hry každý frame samo hledat nebo počítat.
 
-- [ ] **[GAME-09] Přidat základní skóre**
+- [x] **[GAME-09] Přidat základní skóre** *(CurrentScore začíná na 0, platné doručení přidá BaseReward 100 právě jednou a vyvolá ScoreChanged; ověřeno v PIE přes Unreal MCP)*
   - Vytvořit CurrentScore a za doručení přidat například 100 bodů.
   - Po každé změně vyvolat ScoreChanged.
   - **Hotovo, když:** každé doručení zvýší skóre o přesně definovanou hodnotu.
@@ -164,7 +164,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Ověřit čitelnost z kamery za vozidlem.
   - **Hotovo, když:** hráč okamžitě pozná, kam má jet.
 
-- [ ] **[UI-01] Vytvořit WBP_DeliveryHUD**
+- [x] **[UI-01] Vytvořit WBP_DeliveryHUD** *(stav/cíl, čas, skóre a počet zásilek jsou na čitelném tmavém panelu; jediné přidání do viewportu a rozložení ověřeny v PIE přes Unreal MCP)*
   - Vyhradit místo pro cíl, čas, skóre a počet zásilek.
   - Zajistit čitelnost proti světlému i tmavému pozadí.
   - Widget přidat do viewportu pouze jednou.
