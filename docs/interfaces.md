@@ -14,6 +14,11 @@
 
 Gameplay stav vlastní `BP_DeliveryManager`. Mapa pouze hlásí interakce s doručovacími body a UI pouze zobrazuje data, která manager poskytne.
 
+`BP_DeliveryPoint` používá jediný `OnComponentBeginOverlap` na `PickupTrigger`,
+odfiltruje jiné aktéry než hráčovo vozidlo a platný manager ověří přes
+`Is Valid` před předáním bodu do `PickupPackage` a `CompleteOrder`. Nepoužívá
+paralelní `ActorBeginOverlap` ani `EventTick`.
+
 Manager poskytuje funkce:
 
 - `CreateOrder`
