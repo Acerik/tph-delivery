@@ -225,13 +225,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Skóre nenechat klesnout pod nulu.
   - **Hotovo, když:** opření auta o objekt neodečítá body každý frame.
 
-- [ ] **[TIME-01] Zpracovat vypršení času**
+- [x] **[TIME-01] Zpracovat vypršení času** *(při nule se objednávka přepne na Failed, timer a oba markery se deaktivují, OrderFailed aktualizuje HUD a opožděný overlap nepřidá skóre ani doručení; ověřeno v PIE přes Unreal MCP)*
   - Při nule nastavit stav Failed.
   - Deaktivovat delivery pointy a zastavit timer.
   - Zablokovat opožděné dokončení a vyvolat OrderFailed.
   - **Hotovo, když:** po vypršení času nelze zásilku dokončit.
 
-- [ ] **[GAME-11] Přidat konec a restart hry**
+- [x] **[GAME-11] Přidat konec a restart hry** *(po selhání zůstane smyčka zastavená a HUD zpřístupní tlačítko NOVÁ HRA; restart znovu načte L_DeliveryTown, vynuluje stav, čas, skóre i počet zásilek a dva následné restarty vytvořily vždy právě jeden manager, pawn a HUD; ověřeno v PIE přes Unreal MCP)*
   - Po selhání zastavit běžnou gameplay smyčku.
   - Umožnit restart přes UI.
   - Vynulovat skóre, počet zásilek, čas a stav objednávky.
