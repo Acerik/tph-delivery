@@ -35,9 +35,57 @@ Manager vlastní:
 - `CompletedDeliveries`
 - `bHasActiveOrder`
 
+Při vytvoření objednávky se čas počítá z přibližné silniční vzdálenosti, ne
+jen ze vzdálenosti vzdušnou čarou:
+
+`clamp(TurnBufferSeconds + ((abs(ΔX) + abs(ΔY)) / 1000) * SecondsPer1000Units * RouteDetourMultiplier, MinimumDeliveryTime, MaximumDeliveryTime)`
+
+Výpočet probíhá v těchto krocích:
+
+1. `abs(ΔX) + abs(ΔY)` sečte potřebný pohyb v osách X a Y. Jde o Manhattan
+   vzdálenost, která lépe odpovídá pravoúhlé uliční síti než přímá vzdálenost
+   vzdušnou čarou. Body na opačných stranách bloku proto nedostanou nereálně
+   krátký čas jen proto, že jsou geometricky blízko.
+2. Výsledek se vydělí `1000`, aby se délka trasy převedla na lépe nastavitelné
+   úseky po 1000 Unreal jednotkách.
+3. `SecondsPer1000Units` určuje základní počet sekund přidělený na každý takový
+   úsek.
+4. `RouteDetourMultiplier` přidává procentuální rezervu na skutečnou trasu,
+   která může být delší kvůli blokům, křižovatkám nebo nemožnosti jet přímo.
+5. `TurnBufferSeconds` přidává pevnou rezervu na rozjezd, brzdění, zatáčení a
+   manipulaci u pickup a delivery bodu.
+6. `clamp` nakonec omezí výsledek mezi `MinimumDeliveryTime` a
+   `MaximumDeliveryTime`, aby krátké trasy nebyly triviální a dlouhé nebyly
+   nesplnitelné.
+
+Příklad: pro rozdíl `ΔX = 2490` a `ΔY = 3030` je Manhattan vzdálenost `5520`.
+S výchozími hodnotami vyjde čas
+`12 + (5520 / 1000) * 5 * 1.25 = 46.5` sekundy. Tato hodnota už leží mezi
+minimem a maximem, takže ji `clamp` nezmění. HUD ji zobrazuje zaokrouhlenou na
+celé sekundy, ale `CurrentOrder` uchovává přesnou desetinnou hodnotu.
+
+Všechny balanční hodnoty jsou editovatelné v `BP_DeliveryManager` v kategorii
+`Delivery Balance`:
+
+- `MinimumDeliveryTime = 40` – nejkratší povolený čas zakázky,
+- `MaximumDeliveryTime = 120` – nejdelší povolený čas zakázky,
+- `SecondsPer1000Units = 5` – základní čas podle délky,
+- `TurnBufferSeconds = 12` – pevná časová rezerva,
+- `RouteDetourMultiplier = 1.25` – násobek pro objížďky; `1.25` znamená
+  navýšení vzdálenostní části času o 25 %.
+
 `CurrentScore` začíná při nové hře na `0`. Jediné platné dokončení objednávky
-přičte její `BaseReward` (aktuálně `100`) právě jednou a následně vyvolá
-`ScoreChanged(NewScore)` s už uloženou výslednou hodnotou.
+přičte odměnu právě jednou a následně vyvolá `ScoreChanged(NewScore)` s už
+uloženou výslednou hodnotou. Odměna za objednávku se počítá jako:
+
+`BaseReward + round(TimeRemaining * BonusPerRemainingSecond)`
+
+`Base Reward` má výchozí hodnotu `100` a `BonusPerRemainingSecond` hodnotu `2`.
+Obě proměnné jsou editovatelné v `BP_DeliveryManager` v kategorii
+`Score Balance`. Rychlejší doručení stejné trasy tak přinese více bodů; například
+při `49` zbývajících sekundách je odměna `100 + 49 * 2 = 198`. Výpočet proběhne
+jen v úspěšné větvi `CompleteOrder`, takže opakovaný overlap starého cíle bonus
+znovu nepřičte.
 
 Pro napojení mapy a HUD manager vyvolává event dispatchery:
 
@@ -46,7 +94,7 @@ Pro napojení mapy a HUD manager vyvolává event dispatchery:
 - `OrderCompleted(CompletedDeliveries: int)` – jednou po platném doručení a zvýšení počtu zásilek
 - `OrderFailed()` – jednou při platném selhání aktivní objednávky
 - `ScoreChanged(NewScore: int)` – po změně skóre, aktuálně jednou při platném doručení
-- `TimeChanged(SecondsRemaining: int)` – po vytvoření objednávky a při každém kroku časovače; časovač se spustí až po platném převzetí a ruší se při dokončení i selhání
+- `TimeChanged(SecondsRemaining: int)` – po vytvoření objednávky a při každém kroku časovače; HUD hodnotu před vyzvednutím záměrně skryje, časovač se spustí až po platném převzetí a ruší se při dokončení i selhání
 
 Po vypršení času se nová objednávka automaticky nevytváří. `bHasActiveOrder`
 zůstane `false` a `CurrentOrder.State` zůstane `Failed`, takže pozdní overlap na
@@ -56,7 +104,7 @@ Po `OrderFailed` HUD zobrazí a zaměří tlačítko `Btn_Restart` s textem
 `NOVÁ HRA`, zapne kurzor a přepne vstup do UI režimu. Tlačítko znovu otevře
 `L_DeliveryTown`; nový level proto vytvoří čistou instanci manageru, vozidla i
 HUDu a obnoví výchozí skóre `0`, počet zásilek `0` a novou objednávku s časem
-`60`. Před otevřením levelu a znovu při `EventConstruct` HUD skryje kurzor,
+vypočteným podle nové trasy. Před otevřením levelu a znovu při `EventConstruct` HUD skryje kurzor,
 vyprázdní starý vstup a nastaví `Game Only`, aby nové vozidlo po restartu znovu
 přijímalo ovládání. Při `OrderCreated` je tlačítko opět skryté.
 
@@ -70,7 +118,10 @@ naváže handlery na `OrderCreated`, `PackagePickedUp`, `OrderCompleted`,
 `OrderFailed`, `ScoreChanged` a `TimeChanged`; průběžný `EventTick` už nepoužívá. Stavový text
 ukazuje instrukci k vyzvednutí nebo doručení a krátkou zprávu po dokončení či
 selhání. `Txt_Time` zobrazuje `SecondsRemaining` jako celé sekundy a při
-`EventConstruct` se nejdřív inicializuje z `CurrentOrder.TimeRemaining`, takže
-HUD čas sám nepočítá.
+čekání na vyzvednutí ukazuje `Čas: --`, aby hráč předem neznal přidělený čas.
+`HandleOrderCreated` zobrazení času vypne a `HandlePackagePickedUp` jej zapne a
+okamžitě předá počáteční `Order.TimeRemaining` do `HandleTimeChanged`. Následné
+hodnoty přicházejí z gameplay timeru přes `TimeChanged`; po vytvoření další
+objednávky se údaj znovu skryje. HUD čas sám nepočítá.
 
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.

@@ -130,7 +130,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Po každé změně vyvolat ScoreChanged.
   - **Hotovo, když:** každé doručení zvýší skóre o přesně definovanou hodnotu.
 
-- [x] **[GAME-10] Přidat časový limit** *(TimeRemaining začíná na 60, odpočet přes sekundový gameplay timer se spustí až po pickup, na nule se zastaví a po dokončení se nová objednávka vrátí na 60; ověřeno v PIE přes Unreal MCP)*
+- [x] **[GAME-10] Přidat časový limit** *(TimeRemaining se nastaví podle délky trasy, odpočet přes sekundový gameplay timer se spustí až po pickup a na nule se zastaví; ověřeno v PIE přes Unreal MCP)*
   - Při vytvoření objednávky nastavit TimeRemaining.
   - Odpočet spustit až při převzetí zásilky.
   - Zastavit jej po dokončení nebo selhání.
@@ -176,7 +176,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Po dokončení nebo selhání zobrazit krátkou zprávu.
   - **Hotovo, když:** text vždy odpovídá stavu Delivery Manageru.
 
-- [x] **[UI-03] Zobrazit čas** *(HUD zobrazuje celé sekundy z TimeChanged a při vytvoření se inicializuje z CurrentOrder; hodnoty 60, průběžný odpočet i 0 ověřeny v PIE přes Unreal MCP)*
+- [x] **[UI-03] Zobrazit čas** *(před vyzvednutím HUD ukazuje `Čas: --`, po vyzvednutí zobrazí celé sekundy z objednávky a dále reaguje na TimeChanged; skrytí, odhalení, průběžný odpočet i opětovné skrytí u další objednávky ověřeny v PIE přes Unreal MCP)*
   - Čas formátovat jako celé sekundy nebo MM:SS.
   - Hodnotu pouze číst z gameplay systému; UI ji samo nepočítá.
   - **Hotovo, když:** HUD a Delivery Manager ukazují stejnou hodnotu.
@@ -207,7 +207,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Člověk A – Gameplay
 
-- [ ] **[SCORE-01] Přidat bonus za rychlé doručení**
+- [x] **[SCORE-01] Přidat bonus za rychlé doručení** *(odměna je BaseReward + round(TimeRemaining × BonusPerRemainingSecond); oba balanční parametry jsou editovatelné a dvě rozdílné odměny i blokace opakovaného přičtení byly ověřeny v PIE přes Unreal MCP)*
   - Použít jednoduchý vzorec, například 100 + zbývající sekundy krát 2.
   - Bonus vypočítat pouze jednou při dokončení.
   - Koeficienty ponechat editovatelné pro balancování.
@@ -237,7 +237,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Vynulovat skóre, počet zásilek, čas a stav objednávky.
   - **Hotovo, když:** několik restartů nevytvoří duplicitní objekty, timery ani widgety.
 
-- [ ] **[GAME-12] Nastavit čas podle délky trasy**
+- [x] **[GAME-12] Nastavit čas podle délky trasy** *(čas se počítá z Manhattan vzdálenosti v osách X/Y, násobí editovatelnou rezervou na objížďku a omezuje minimem/maximem; krátká, střední i delší trasa, odpočet a HUD ověřeny v PIE přes Unreal MCP)*
   - Změřit vzdálenost pickup–delivery nebo použít kategorie tras.
   - Přidat minimální čas a rezervu pro zatáčení a provoz.
   - Parametry ponechat editovatelné.
