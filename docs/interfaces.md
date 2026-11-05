@@ -87,13 +87,45 @@ při `49` zbývajících sekundách je odměna `100 + 49 * 2 = 198`. Výpočet p
 jen v úspěšné větvi `CompleteOrder`, takže opakovaný overlap starého cíle bonus
 znovu nepřičte.
 
+### Penalizované překážky
+
+Budova, strom, plot nebo jiný objekt se zapojí do kolizní penalizace přidáním
+Actor Componentu `/Game/Blueprints/Components/BPC_ScorePenaltyObstacle`.
+Komponent funguje jako marker: objekt bez něj skóre nemění, objekt s ním je pro
+penalizaci relevantní. Díky tomu není nutné vytvářet zvláštní Blueprint třídu
+pro každý typ překážky. Objekt musí zároveň používat blokující kolizi, aby na
+vozidle vznikl `EventHit`.
+
+V `L_DeliveryTown` je marker přidaný na všech aktuálně pojmenovaných budovách,
+plotech a stromech (63 aktérů). Nově vložené překážky je potřeba označit stejně.
+
+`BP_SportsCarPawn` při `EventHit` hledá na zasaženém aktérovi komponent
+`BPC_ScorePenaltyObstacle`. Pokud jej najde, změří velikost vlastní rychlosti
+pomocí `VectorLength(GetVelocity)` a zavolá
+`BP_DeliveryManager.ApplyCollisionPenalty(ImpactSpeed)`.
+
+Manager používá v kategorii `Score Balance` tyto editovatelné hodnoty:
+
+- `MinimumPenaltySpeed = 300` Unreal jednotek/s (přibližně `10,8 km/h`) – slabší
+  dotyky se ignorují,
+- `CollisionPenalty = 25` – pevný počet odečtených bodů při platném nárazu,
+- `CollisionPenaltyCooldown = 0,75 s` – minimální odstup mezi dvěma platnými
+  penalizacemi.
+
+Penalizace se uplatní pouze během aktivní objednávky. Výsledek se ořízne na
+minimum `0` a při skutečné změně skóre se vyvolá `ScoreChanged(NewScore)`, takže
+HUD okamžitě zobrazí novou hodnotu. Manager ukládá `LastCollisionPenaltyTime`
+podle herního času a další hit přijme až po uplynutí cooldownu. Čas posledního
+nárazu se aktualizuje pouze tehdy, když byly body skutečně odečteny; opakované
+hit eventy jednoho kontaktu proto nemohou odečítat body každý frame.
+
 Pro napojení mapy a HUD manager vyvolává event dispatchery:
 
 - `OrderCreated(Order: S_DeliveryOrder)` – jednou po vytvoření a aktivaci pickup markeru
 - `PackagePickedUp(Order: S_DeliveryOrder)` – jednou po platném převzetí a aktivaci delivery markeru
 - `OrderCompleted(CompletedDeliveries: int)` – jednou po platném doručení a zvýšení počtu zásilek
 - `OrderFailed()` – jednou při platném selhání aktivní objednávky
-- `ScoreChanged(NewScore: int)` – po změně skóre, aktuálně jednou při platném doručení
+- `ScoreChanged(NewScore: int)` – po změně skóre při platném doručení nebo kolizní penalizaci
 - `TimeChanged(SecondsRemaining: int)` – po vytvoření objednávky a při každém kroku časovače; HUD hodnotu před vyzvednutím záměrně skryje, časovač se spustí až po platném převzetí a ruší se při dokončení i selhání
 
 Po vypršení času se nová objednávka automaticky nevytváří. `bHasActiveOrder`

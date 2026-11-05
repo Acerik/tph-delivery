@@ -213,13 +213,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Koeficienty ponechat editovatelné pro balancování.
   - **Hotovo, když:** rychlejší doručení stejné trasy přinese více bodů.
 
-- [ ] **[SCORE-02] Přidat penalizaci za kolize**
+- [x] **[SCORE-02] Přidat penalizaci za kolize** *(objekty s BPC_ScorePenaltyObstacle jsou rozpoznány ve vozidle přes EventHit; marker je osazen na 63 aktuálních budovách, plotech a stromech v L_DeliveryTown; manager ignoruje rychlost pod editovatelným limitem, odečte editovatelnou pevnou penalizaci, ořízne skóre na nulu a vyvolá ScoreChanged; slabý a silný náraz i dolní limit ověřeny v PIE přes Unreal MCP)*
   - Zachytit kolizi auta s relevantní překážkou nebo provozem.
   - Podle síly impulzu nebo rychlosti ignorovat lehké dotyky.
   - Odečíst pevnou nebo odstupňovanou hodnotu a informovat HUD.
   - **Hotovo, když:** neopatrná jízda měřitelně sníží skóre.
 
-- [ ] **[SCORE-03] Ošetřit opakovanou penalizaci**
+- [x] **[SCORE-03] Ošetřit opakovanou penalizaci** *(BP_DeliveryManager používá editovatelný CollisionPenaltyCooldown 0,75 s a herní čas poslední skutečně odečtené penalizace; další hit během cooldownu ignoruje, skóre zůstává oříznuté na nulu; kompilace bez varování a runtime hodnoty ověřeny v PIE přes Unreal MCP)*
   - Po nárazu spustit cooldown přibližně 0,75 sekundy.
   - Během cooldownu ignorovat hit eventy stejné nehody.
   - Skóre nenechat klesnout pod nulu.
