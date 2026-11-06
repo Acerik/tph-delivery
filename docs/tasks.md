@@ -275,7 +275,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Neblokovat delivery triggery ani povinné průjezdy.
   - **Hotovo, když:** překážky podporují opatrnou jízdu a nejsou nespravedlivé.
 
-- [ ] **[UI-06] Zvýraznit docházející čas**
+- [x] **[UI-06] Zvýraznit docházející čas** *(nahoře uprostřed HUDu je progress bar napojený na TimeChanged; podle podílu zbývajícího času je zelený nad 60 %, oranžový mezi 20–60 % a červený pod 20 %; před vyzvednutím a po dokončení či selhání je skrytý; všechny barevné stavy i skrytí ověřeny v PIE přes Unreal MCP)*
   - Při nízkém čase změnit barvu nebo přidat pulzování.
   - Volitelný zvuk přehrát jen jednou.
   - Efekt odstranit po dokončení, selhání a restartu.

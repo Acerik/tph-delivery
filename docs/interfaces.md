@@ -156,4 +156,11 @@ okamžitě předá počáteční `Order.TimeRemaining` do `HandleTimeChanged`. N
 hodnoty přicházejí z gameplay timeru přes `TimeChanged`; po vytvoření další
 objednávky se údaj znovu skryje. HUD čas sám nepočítá.
 
+Nahoře uprostřed obrazovky je `PB_TimeRemaining`, který se zobrazí až po
+vyzvednutí zásilky. `HandlePackagePickedUp` uloží počáteční `TimeLimit` do
+`ActiveDeliveryTime` a `HandleTimeChanged` nastavuje šířku baru podle podílu
+`SecondsRemaining / ActiveDeliveryTime`. Bar je zelený nad `60 %`, oranžový
+mezi `20–60 %` a červený při `20 %` nebo méně. Před vyzvednutím, po dokončení
+a po selhání je bar skrytý; restart proto začíná bez starého varovného stavu.
+
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.
