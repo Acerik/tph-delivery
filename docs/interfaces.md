@@ -140,6 +140,23 @@ vypočteným podle nové trasy. Před otevřením levelu a znovu při `EventCons
 vyprázdní starý vstup a nastaví `Game Only`, aby nové vozidlo po restartu znovu
 přijímalo ovládání. Při `OrderCreated` je tlačítko opět skryté.
 
+Při `OrderFailed` se zároveň zobrazí uprostřed obrazovky panel
+`EndScreen_Background`. `HandleOrderFailed` načte z `BP_DeliveryManager`
+aktuální `CurrentScore` a `CompletedDeliveries` a zapíše je do
+`Txt_FinalScore` a `Txt_FinalDeliveries`. Aktuální skóre potom předá do
+`BP_DeliveryGameInstance.RegisterScore`. Funkce zvýší `SessionHighScore` pouze
+tehdy, když je nové skóre vyšší, a HUD zobrazí výslednou hodnotu v
+`Txt_HighScore` jako `Rekord: N`.
+
+`BP_DeliveryGameInstance` je nastavený jako projektový `GameInstance`, takže
+`SessionHighScore` přežije `NOVÁ HRA` i `OpenLevel` během stejného spuštění
+hry. Po ukončení aplikace nebo PIE se hodnota záměrně vynuluje; vytvoření
+`SaveGame` assetu a načtení/uložení této hodnoty na disk patří do `SAVE-01`.
+
+`Btn_Restart` je součástí panelu a zachovává stávající čisté načtení mapy.
+`HandleOrderCreated` panel skryje, takže běžný start ani nová hra nezobrazují
+starý výsledek.
+
 ## Dočasný jednoduchý HUD
 
 `WBP_DeliveryHUD` má na tmavém poloprůhledném panelu vyhrazené řádky pro
@@ -162,5 +179,12 @@ vyzvednutí zásilky. `HandlePackagePickedUp` uloží počáteční `TimeLimit` 
 `SecondsRemaining / ActiveDeliveryTime`. Bar je zelený nad `60 %`, oranžový
 mezi `20–60 %` a červený při `20 %` nebo méně. Před vyzvednutím, po dokončení
 a po selhání je bar skrytý; restart proto začíná bez starého varovného stavu.
+
+`HandleScoreChanged` kromě aktualizace `Txt_Score` porovná nové skóre s hodnotou
+`PreviousScore`. Kladný rozdíl zobrazí v `Txt_ScoreFeedback` zeleně jako
+`+N bodů`, záporný rozdíl červeně jako `-N bodů`. Text je ukotvený nahoře
+uprostřed obrazovky těsně pod `PB_TimeRemaining`. Zpráva se skryje po `1,25 s`
+přes `HideScoreFeedback`. Opakované volání stejného timeru obnoví jeho čas,
+takže se několik rychlých změn nepřekrývá a vždy zůstane vidět poslední změna.
 
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.

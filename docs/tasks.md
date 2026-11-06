@@ -281,13 +281,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Efekt odstranit po dokončení, selhání a restartu.
   - **Hotovo, když:** hráč si hrozícího konce všimne bez soustředění na číslo.
 
-- [ ] **[UI-07] Přidat odezvu změny skóre**
+- [x] **[UI-07] Přidat odezvu změny skóre** *(HUD porovnává nové a předchozí skóre, zeleně zobrazí přičtené body a červeně odečtené; jediný obnovovaný timer skryje zprávu po 1,25 s; oba směry i čistý start ověřeny v PIE přes Unreal MCP)*
   - Krátce zobrazit přičtené body po doručení.
   - Odlišně zobrazit odečtené body po nárazu.
   - Zabránit překrývání několika animací.
   - **Hotovo, když:** hráč vždy pozná důvod změny skóre.
 
-- [ ] **[UI-08] Vytvořit obrazovku konce hry**
+- [x] **[UI-08] Vytvořit obrazovku konce hry** *(centrální panel, konečné skóre, počet zásilek, session rekord a funkční restart jsou implementované a ověřené v PIE; rekord přežije `NOVÁ HRA`/`OpenLevel`, trvalé uložení po vypnutí hry zůstává v SAVE-01)*
   - Zobrazit konečné skóre, počet zásilek a rekord.
   - Přidat tlačítko pro novou hru a případně ukončení.
   - Správně přepnout kurzor a ovládání UI.
@@ -313,14 +313,14 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Integrační bod 2 – kompletní MVP
 
-- [ ] HUD a gameplay používají stejný čas.
-- [ ] Rychlejší doručení stejné trasy přinese více bodů.
-- [ ] Slabá kolize neodečte body a silná ano.
-- [ ] Jedna nehoda nespustí opakovanou penalizaci.
-- [ ] Vypršení času ukončí hru a zobrazí výsledek.
-- [ ] Restart vytvoří čistou novou hru.
+- [X] HUD a gameplay používají stejný čas.
+- [X] Rychlejší doručení stejné trasy přinese více bodů.
+- [X] Slabá kolize neodečte body a silná ano.
+- [X] Jedna nehoda nespustí opakovanou penalizaci.
+- [X] Vypršení času ukončí hru a zobrazí výsledek.
+- [X] Restart vytvoří čistou novou hru.
 - [ ] Rekord zůstane zachovaný po novém spuštění.
-- [ ] Všechna doručovací místa jsou dosažitelná.
+- [X] Všechna doručovací místa jsou dosažitelná.
 - [ ] Provoz neblokuje kritická místa.
 
 ## Etapa 3 – dokončení a odevzdání
