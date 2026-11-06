@@ -23,3 +23,24 @@ Navržená oprava:
 
 Marker `BPC_ScorePenaltyObstacle` problém nezpůsobuje, protože nemá vlastní
 kolizní geometrii.
+
+## Rychlost nárazu neovlivňuje odečet bodů
+
+**Stav:** otevřeno
+
+Při každém platném nárazu se odečte vždy přesně `25` bodů bez ohledu na rychlost
+auta nebo sílu nárazu. Slabý náraz nad minimálním limitem a velmi silný náraz
+tak mají stejný dopad na skóre.
+
+`BP_SportsCarPawn` předává do `ApplyCollisionPenalty` hodnotu `ImpactSpeed`, ale
+`BP_DeliveryManager` ji používá pouze pro kontrolu minimální rychlosti. Samotný
+odečet následně používá pevnou proměnnou `CollisionPenalty = 25`.
+
+Navržená oprava:
+
+- rozdělit nárazy podle rychlosti do několika pásem nebo použít výpočet s
+  editovatelným koeficientem,
+- ponechat minimální rychlost, pod kterou se body neodečítají,
+- výslednou penalizaci omezit minimální a maximální hodnotou pro snadné
+  balancování,
+- zachovat stávající cooldown, aby jedna nehoda nespouštěla několik odečtů.
