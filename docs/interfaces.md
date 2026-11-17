@@ -202,4 +202,38 @@ uprostřed obrazovky těsně pod `PB_TimeRemaining`. Zpráva se skryje po `1,25 
 přes `HideScoreFeedback`. Opakované volání stejného timeru obnoví jeho čas,
 takže se několik rychlých změn nepřekrývá a vždy zůstane vidět poslední změna.
 
+### Nitro
+
+Nitro vlastní `BP_SportsCarPawn` (kategorie proměnných `Nitro`). `EventTick`
+volá `UpdateNitro(DeltaSeconds)` před `UpdateDriving`; při prvním volání
+`InitNitro` uloží výchozí `MaxSpeed` a `Acceleration` z `CarMovement`, FOV
+kamery a délku ramene kamery.
+
+- Vstupní akce `Nitro` (levý Shift) nastavuje `bNitroHeld` při stisku a puštění.
+- `NitroAmount` (0–1, start `0.3`) se mimo boost nabíjí, když dopředná rychlost
+  dosáhne `NitroChargeMinSpeed = 900`:
+  `NitroChargeRate (0.08) × dt × rychlost / BaseMaxSpeed`, tj. při plné
+  rychlosti asi 12 s na plný bar.
+- Boost (`bNitroActive`) běží při podrženém Shiftu a plynu nad `0.1`. Spustí se
+  jen od `NitroMinToStart = 0.05` a vybíjí bar rychlostí
+  `NitroDrainRate = 0.28`/s (plný bar asi 3,6 s). Po vyčerpání se
+  `bNitroHeld` vynuluje, takže další boost potřebuje nový stisk Shiftu.
+- Plynulost zajišťuje `NitroBlend` (0–1) přes `FInterpTo` k 1 při boostu
+  (`NitroBlendInSpeed = 3`) a k 0 po něm (`NitroBlendOutSpeed = 1.5`):
+  - `MaxSpeed = BaseMaxSpeed × lerp(1, NitroSpeedMultiplier = 1.6, NitroBlend)`
+  - `Acceleration = BaseAcceleration × lerp(1, NitroAccelMultiplier = 2.2, NitroBlend)`
+  - `FieldOfView = BaseFOV + NitroFOVBoost (15) × NitroBlend`
+  - `TargetArmLength = BaseArmLength + NitroArmBoost (60) × NitroBlend`
+- Dispatcher `NitroChanged(Amount: float, bActive: bool)` se vyvolá, jen když se
+  `NitroAmount` změní o víc než `0.0005` nebo se přepne `bNitroActive`.
+- V režimu `bDebugDrive` `UpdateNitro` použije `DebugThrottle`, takže lze nitro
+  testovat skriptem.
+
+`WBP_DeliveryHUD` na konci `EventConstruct` volá `BindNitroBar`: přetypuje
+`GetOwningPlayerPawn` na `BP_SportsCarPawn`, naváže `HandleNitroChanged` na
+`NitroChanged` a hned zobrazí počáteční hodnotu. Vlevo uprostřed obrazovky je
+panel `Nitro_Background` s popiskem `N2O` a svislým `PB_Nitro`
+(`BottomToTop`), který je modrý a během boostu světle tyrkysový. HUD nitro
+sám nepočítá.
+
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.
