@@ -243,7 +243,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Parametry ponechat editovatelné.
   - **Hotovo, když:** krátké trasy nejsou triviální a dlouhé nejsou nesplnitelné.
 
-- [ ] **[SAVE-01] Ukládat nejlepší skóre**
+- [x] **[SAVE-01] Ukládat nejlepší skóre** *(BP_DeliverySaveGame s HighScore ve slotu `DeliverySave`; BP_DeliveryGameInstance při Event Init načte existující slot nebo vytvoří nový, RegisterScore uloží jen překonaný rekord; vytvoření slotu, zápis rekordu 150, jeho načtení v novém PIE (`Rekord: 150`) i nepřepsání horším skóre 50 ověřeny přes Unreal MCP)*
   - Vytvořit SaveGame Blueprint s hodnotou HighScore.
   - Při startu načíst existující slot nebo vytvořit nový.
   - Na konci uložit pouze překonaný rekord.
@@ -319,7 +319,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 - [X] Jedna nehoda nespustí opakovanou penalizaci.
 - [X] Vypršení času ukončí hru a zobrazí výsledek.
 - [X] Restart vytvoří čistou novou hru.
-- [ ] Rekord zůstane zachovaný po novém spuštění.
+- [X] Rekord zůstane zachovaný po novém spuštění.
 - [X] Všechna doručovací místa jsou dosažitelná.
 - [ ] Provoz neblokuje kritická místa.
 

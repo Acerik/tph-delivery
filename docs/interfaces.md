@@ -150,8 +150,23 @@ tehdy, když je nové skóre vyšší, a HUD zobrazí výslednou hodnotu v
 
 `BP_DeliveryGameInstance` je nastavený jako projektový `GameInstance`, takže
 `SessionHighScore` přežije `NOVÁ HRA` i `OpenLevel` během stejného spuštění
-hry. Po ukončení aplikace nebo PIE se hodnota záměrně vynuluje; vytvoření
-`SaveGame` assetu a načtení/uložení této hodnoty na disk patří do `SAVE-01`.
+hry.
+
+Rekord se ukládá na disk přes `BP_DeliverySaveGame` (`Blueprints/Core`,
+proměnná `HighScore`) do slotu `SaveSlotName = "DeliverySave"`, uživatel `0`
+(soubor `Saved/SaveGames/DeliverySave.sav`). Logika je v
+`BP_DeliveryGameInstance`:
+
+- `Event Init` → `LoadHighScore` – pokud slot existuje, načte ho, uloží
+  referenci do `SaveGameRef` a nastaví `SessionHighScore = HighScore`; jinak
+  (nebo při neplatném obsahu slotu) zavolá `CreateNewSave`.
+- `CreateNewSave` – vytvoří nový `BP_DeliverySaveGame` s aktuálním
+  `SessionHighScore`, uloží ho do `SaveGameRef` a zapíše do slotu.
+- `RegisterScore(Score)` – jen když `Score > SessionHighScore`, nastaví nový
+  rekord a zavolá `SaveHighScore`, která zapíše `HighScore` do slotu. Horší
+  výsledek soubor nepřepisuje.
+
+Pro reset rekordu stačí smazat `Saved/SaveGames/DeliverySave.sav`.
 
 `Btn_Restart` je součástí panelu a zachovává stávající čisté načtení mapy.
 `HandleOrderCreated` panel skryje, takže běžný start ani nová hra nezobrazují
