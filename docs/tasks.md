@@ -413,6 +413,13 @@ Začít je řešit až po dokončení a otestování celého MVP.
   - Přidat upgrady rychlosti, akcelerace nebo ovladatelnosti.
   - Nákupy ukládat pomocí SaveGame.
 
+- [x] **[GAME-13] Přidat nitro** *(BP_SportsCarPawn nabíjí NitroAmount při dopředné rychlosti nad 900 a levý Shift ho při plynu vypaluje; rychlost, akcelerace, FOV a délka ramene kamery se plynule prolínají přes NitroBlend; po vyčerpání je nutné Shift pustit a stisknout znovu; WBP_DeliveryHUD ukazuje svislý bar N2O vlevo přes dispatcher NitroChanged; nabíjení 0,30 → 0,54, boost 1400 → 2185 s FOV 104 za 0,9 s a plynulý návrat 1658 → 1400 ověřeny v PIE přes Unreal MCP)*
+  - Přidat vstupní akci `Nitro` na levý Shift.
+  - Nabíjet nitro při rychlé jízdě a vybíjet ho při podržení Shiftu.
+  - Plynule zvýšit rychlost a akceleraci a rozšířit zorné pole kamery.
+  - Zobrazit stav nitra v HUD bez Ticku.
+  - **Hotovo, když:** nitro se nabíjí jízdou, Shift zrychlí auto až do vyčerpání a bar v HUD odpovídá stavu.
+
 - [ ] **Více vozidel**
   - Připravit společný rodičovský Vehicle Blueprint.
   - Přidat výběr vozidla a rozdílné vlastnosti.
