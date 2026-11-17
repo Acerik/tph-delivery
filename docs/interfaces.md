@@ -237,3 +237,15 @@ panel `Nitro_Background` s popiskem `N2O` a svislým `PB_Nitro`
 sám nepočítá.
 
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.
+
+## Easter egg: brána Hogwarts
+
+`BP_HogwartsGate` (`Blueprints/EasterEgg`) je čistě dekorace bez logiky:
+kamenné pilíře, oblouk se zlatým nápisem `HOGWARTS` a dvě špičky. Stojí na
+západním okraji mapy u `Y = 2500`, kde z vnějšího okruhu vede odbočka a
+krátká silnice přes okraj podlahy.
+
+Hraniční zdi kolem města zůstávají. Jedinou výjimkou je mezera v západní zdi
+(`Boundary_South_A/B`) právě v místě brány. Za okrajem podlahy auto jede dál
+ve stejné výšce (pohyb je zamčený na rovinu `DriveHeightZ`), pod ním nic není
+a vypadá to, že letí. Zpátky do města se dá vrátit jen branou.

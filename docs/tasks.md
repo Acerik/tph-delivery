@@ -257,13 +257,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Dekorace neumisťovat do gameplay Blueprintů.
   - **Hotovo, když:** mapa působí jako město a herní smyčka stále funguje.
 
-- [ ] **[MAP-06] Doplnit alternativní trasy**
+- [x] **[MAP-06] Doplnit alternativní trasy** *(mapa rozšířena na 16×16 dlaždic: vnější okruh, prostřední okruh s kruhovým objezdem na jihu a 15 propojek mezi okruhy, takže mezi body vede více cest; čtvrti jsou barevně odlišené (jih obytná, sever centrum, západ parky + nemocnice, východ obchody); síť nemá slepé konce a okraj drží neviditelné hraniční zdi; souvislost ověřena snímkem shora, průjezd celého západního okruhu a zastavení o zeď ověřeny v PIE přes bDebugDrive)*
   - Vytvořit kratší riskantní a delší bezpečnější cesty.
   - Přidat orientační body nebo barevně odlišné části města.
   - Odstranit slepá místa, ze kterých se auto obtížně vrací.
   - **Hotovo, když:** hráč se může rozhodovat mezi více cestami.
 
-- [ ] **[MAP-07] Rozšířit doručovací místa**
+- [ ] **[MAP-07] Rozšířit doručovací místa** *(rozpracováno: na mapě je 13 bodů včetně 9 nových ve vnějším pásu a manager v PIE načte všech 13; v PIE ověřeno vyzvednutí jen na DeliveryPoint_5, ostatní nové body zbývá projet)*
   - Připravit přibližně 10–15 bodů s různými vzdálenostmi.
   - Rozložit je po celé mapě.
   - Každý bod samostatně projet a ověřit.
