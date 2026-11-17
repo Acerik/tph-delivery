@@ -240,16 +240,12 @@ sám nepočítá.
 
 ## Easter egg: brána Hogwarts
 
-`BP_HogwartsGate` (`Blueprints/EasterEgg`) stojí na západním okraji mapy
-(odbočka z vnějšího okruhu u `Y = 2500`, silnice vede přes okraj podlahy).
-Hraniční zeď `Boundary_South_A/B` má v místě brány mezeru.
+`BP_HogwartsGate` (`Blueprints/EasterEgg`) je čistě dekorace bez logiky:
+kamenné pilíře, oblouk se zlatým nápisem `HOGWARTS` a dvě špičky. Stojí na
+západním okraji mapy u `Y = 2500`, kde z vnějšího okruhu vede odbočka a
+krátká silnice přes okraj podlahy.
 
-- Box `FlightZone` začíná za okrajem podlahy (`X < -9000`). Když do něj vjede
-  `BP_SportsCarPawn`, brána spustí timer `FlightStep` (0,02 s, ne Tick).
-- `FlightStep` plynule zvedá auto na `FlyHeight` (výchozí `1600`, rychlost
-  `RiseSpeed = 1.2`) s lehkým houpáním a náklonem karoserie `Body`. Výšku
-  mění posunem `SetPlaneConstraintOrigin` na `CarMovement` a teleportem
-  aktéra. Proměnné pawna nemění.
-- Po opuštění zóny (návrat branou) auto klesne zpět na původní
-  `DriveHeightZ`, obnoví se rotace `Body` a timer se zastaví.
-- Neviditelné zdi `ZoneWall*` uzavírají zónu, takže se dá vrátit jen branou.
+Hraniční zdi kolem města zůstávají. Jedinou výjimkou je mezera v západní zdi
+(`Boundary_South_A/B`) právě v místě brány. Za okrajem podlahy auto jede dál
+ve stejné výšce (pohyb je zamčený na rovinu `DriveHeightZ`), pod ním nic není
+a vypadá to, že letí. Zpátky do města se dá vrátit jen branou.
