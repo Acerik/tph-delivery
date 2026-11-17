@@ -237,3 +237,19 @@ panel `Nitro_Background` s popiskem `N2O` a svislým `PB_Nitro`
 sám nepočítá.
 
 `S_DeliveryOrder` používá pro `PickupPoint` a `DeliveryPoint` obecnou referenci na `Actor`; za běhu je `CreateOrder` plní instancemi `BP_DeliveryPoint`. Po dokončení se objednávka přepne na `Inactive`, vynuluje čas a odměnu a ponechá reference na právě deaktivované body do okamžiku, kdy je po dvousekundové prodlevě přepíše další `CreateOrder`.
+
+## Easter egg: brána Hogwarts
+
+`BP_HogwartsGate` (`Blueprints/EasterEgg`) stojí na západním okraji mapy
+(odbočka z vnějšího okruhu u `Y = 2500`, silnice vede přes okraj podlahy).
+Hraniční zeď `Boundary_South_A/B` má v místě brány mezeru.
+
+- Box `FlightZone` začíná za okrajem podlahy (`X < -9000`). Když do něj vjede
+  `BP_SportsCarPawn`, brána spustí timer `FlightStep` (0,02 s, ne Tick).
+- `FlightStep` plynule zvedá auto na `FlyHeight` (výchozí `1600`, rychlost
+  `RiseSpeed = 1.2`) s lehkým houpáním a náklonem karoserie `Body`. Výšku
+  mění posunem `SetPlaneConstraintOrigin` na `CarMovement` a teleportem
+  aktéra. Proměnné pawna nemění.
+- Po opuštění zóny (návrat branou) auto klesne zpět na původní
+  `DriveHeightZ`, obnoví se rotace `Body` a timer se zastaví.
+- Neviditelné zdi `ZoneWall*` uzavírají zónu, takže se dá vrátit jen branou.
