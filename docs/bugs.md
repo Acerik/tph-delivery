@@ -2,7 +2,63 @@
 
 ## Auto se po nárazu nemůže rozjet ani vycouvat
 
-**Stav:** otevřeno
+**Stav:** opraveno
+
+### Příčiny
+
+1. Unreal při samotné rotaci (`AddActorLocalRotation` bez posunu) neprovádí
+   sweep – otočení u překážky kolizi vůbec nekontrolovalo.
+2. Kolize karoserie byla konvexní obal, který se zaklínil do zkosených
+   konvexních kolizí budov (`Large_Building2` apod.).
+3. Auto nemělo gravitaci ani pevnou výšku, vyjíždělo na obrubníky (z 32 → 42,5)
+   a dotýkalo se kolize silnic.
+4. Auto se otáčelo kolem středu – stojící bokem u zdi se nemohlo natočit pryč.
+5. Rychlost natočení závisela jen na rychlosti auta – stojící u zdi nešlo
+   zatočit vůbec.
+
+### Řešení (`BP_SportsCarPawn`)
+
+- **Kolize karoserie** (`SM_SportsCar_Body`): jediný box 187 × 392 × 89 cm se
+  středem (0, −6,5, 74,5) v prostoru meshe, spodní hrana 30 cm nad počátkem –
+  nízké obrubníky a tráva se ignorují.
+- **Pevná výška a rovina pohybu** (`InitDriveHeight`, volá se při prvním
+  Ticku): auto se nastaví na `DriveHeightZ = 42.5` a `CarMovement` dostane
+  plane constraint (normála Z), takže auto nikdy nemění výšku.
+- **`UpdateDriving(DeltaSeconds)`** – celé řízení z `EventTick`:
+  - plyn přes `AddMovementInput`,
+  - natočení `steer × 100 × faktor × dt`; faktor je rychlost/500 (−1…1), ale
+    při plynu nejméně `MinSteerFactor` (0,5) → **auto zatáčí i stojící u zdi**,
+  - `ApplySteering` rozdělí natočení na kroky ≤ 2° (funguje i při nízkém FPS),
+  - detekce zaseknutí a vyproštění (viz níže).
+- **`TryRotateYaw`** zkusí natočení postupně kolem **zadní nápravy**
+  (`RearAxleOffset = 120`), **přední nápravy** (`FrontAxleOffset = 118`) a
+  středu. U každé varianty `TryPoseWithBackoff` otestuje box v nové poloze
+  a když narazí, zkusí auto odsunout od překážky po krocích 3/5/7/10 cm ve
+  směru normály zasažené plochy. Natočení se provede jen do volné polohy.
+- **`CarBoxBlocked(TestLocation, TestRotation, Inflate)`** – `BoxTraceByProfile`
+  se stejným boxem jako kolize karoserie (`Inflate` = tolerance v cm), vrací
+  `Blocked` a vodorovnou normálu zásahu `PushDir`.
+- **Vyproštění:** když hráč drží plyn a auto se 0,4 s nevzdálí o víc než 5 cm:
+  - je-li zablokované vpřed i vzad (`IsTrapped`) → `Unstick` najde nejbližší
+    volné místo (do ~1 m, 12 směrů),
+  - jinak při zatáčení `BackOff` couvne o 15/30/45 cm proti směru plynu,
+  - opakuje-li se to 3× na stejném místě (do 50 cm) → `Unstick` s 3× větším
+    okruhem (do ~3 m).
+  Při jízdě rovně čelně do zdi bez zatáčení se nic neděje (žádné cukání).
+
+### Ověření (PIE přes Unreal MCP, skriptované řízení)
+
+Pro testy má auto ladicí vstup `bDebugDrive` / `DebugThrottle` / `DebugSteer`
+(kategorie Debug, výchozí vypnuto) – skript přes něj řídí auto místo klávesnice.
+
+- 10 problémových pozic (3 nahlášené hráčem + čelní a šikmé nárazy do budov
+  a plotu, roh plot/budova) × 4 kombinace plyn/couvání × vlevo/vpravo:
+  0 zaseknutí při běžném FPS i při ~3 FPS.
+- Náhodné řízení po mapě 60–90 s a 25 s v nejužší kapse pod převisem
+  `Large_Building2`: nejdelší zastavení 0,6 s (jen při jízdě rovně do zdi),
+  výška auta stále 42,5.
+
+Původní popis:
 
 Auto se může při zatáčení u plotu nebo jiné překážky zaklínit tak, že přestane
 reagovat na pohyb dopředu i dozadu. Vstup z klávesnice a `FloatingPawnMovement`
