@@ -82,7 +82,34 @@ kolizní geometrii.
 
 ## Rychlost nárazu neovlivňuje odečet bodů
 
-**Stav:** otevřeno
+**Stav:** opraveno
+
+### Řešení
+
+- `BP_DeliveryManager.ApplyCollisionPenalty` místo pevné `CollisionPenalty`
+  počítá penalizaci lineárně podle rychlosti nárazu mezi `MinCollisionPenalty`
+  (10) a `MaxCollisionPenalty` (60). Maxima se dosáhne při `MaxPenaltySpeed`
+  (2000). Minimální rychlost 300 i cooldown 0,75 s zůstaly. Vzorec je v
+  `docs/interfaces.md`.
+- Při testování se ukázala druhá příčina. `GetVelocity` uvnitř `EventHit` vracel
+  rychlost, kterou pohyb v daném snímku teprve zamýšlí. U auta, které stojí u zdi
+  a drží plyn, to bylo asi 600 při každém snímku, takže body ubývaly každých
+  0,75 s. Ze 122 bodů tak po jednom nárazu zbyly 4. Klouzání podél zdi při plné
+  rychlosti se navíc počítalo jako čelní náraz. `BP_SportsCarPawn` teď ukládá
+  `PreHitVelocity` na začátku `EventTick` a jako `ImpactSpeed` používá
+  `|PreHitVelocity · HitNormal|`.
+
+### Ověření (PIE přes Unreal MCP, skriptované řízení)
+
+- Dočasný výpis `ImpactSpeed` při najetí do budovy z 1000 jednotek: před opravou
+  1400 a pak trvale asi 600 při každém snímku tlačení, po opravě 1200–1350 a pak
+  jen 0–36.
+- Plná rychlost do budovy: 326 → 290 (−36). Dalších 5 s tlačení s plným plynem
+  skóre nezměnilo a `LastCollisionPenaltyTime` zůstal stejný.
+- Pomalejší najetí (plyn 0,2, náraz asi 600): 290 → 271 (−19).
+- Při jízdě mezi body se v logu neobjevila žádná runtime chyba Blueprintu.
+
+### Původní popis
 
 Při každém platném nárazu se odečte vždy přesně `25` bodů bez ohledu na rychlost
 auta nebo sílu nárazu. Slabý náraz nad minimálním limitem a velmi silný náraz

@@ -100,17 +100,42 @@ V `L_DeliveryTown` je marker přidaný na všech aktuálně pojmenovaných budov
 plotech a stromech (63 aktérů). Nově vložené překážky je potřeba označit stejně.
 
 `BP_SportsCarPawn` při `EventHit` hledá na zasaženém aktérovi komponent
-`BPC_ScorePenaltyObstacle`. Pokud jej najde, změří velikost vlastní rychlosti
-pomocí `VectorLength(GetVelocity)` a zavolá
+`BPC_ScorePenaltyObstacle`. Pokud jej najde, spočítá rychlost nárazu jako
+složku rychlosti kolmou na zasažený povrch:
+
+```
+ImpactSpeed = |PreHitVelocity · HitNormal|
+```
+
+`PreHitVelocity` (kategorie `Collision`) se ukládá z `GetVelocity` na začátku
+`EventTick`, tedy před pohybem v daném snímku. Je to skutečná rychlost auta
+těsně před nárazem. `GetVelocity` přímo v `EventHit` nejde použít, protože vrací
+rychlost, kterou pohyb v tom snímku teprve zamýšlí. U auta, které stojí u zdi a
+drží plyn, to bylo asi 600 při každém snímku, a body se tak strhávaly každých
+0,75 s. Kolmá složka zároveň zajistí, že klouzání podél zdi nebo plotu se nepočítá
+jako čelní náraz. Pak pawn zavolá
 `BP_DeliveryManager.ApplyCollisionPenalty(ImpactSpeed)`.
 
 Manager používá v kategorii `Score Balance` tyto editovatelné hodnoty:
 
 - `MinimumPenaltySpeed = 300` Unreal jednotek/s (přibližně `10,8 km/h`) – slabší
   dotyky se ignorují,
-- `CollisionPenalty = 25` – pevný počet odečtených bodů při platném nárazu,
+- `MaxPenaltySpeed = 2000` – rychlost, od které se odečítá maximální penalizace,
+- `MinCollisionPenalty = 10` – penalizace při nárazu rychlostí `MinimumPenaltySpeed`,
+- `MaxCollisionPenalty = 60` – penalizace při nárazu rychlostí `MaxPenaltySpeed`
+  a vyšší,
 - `CollisionPenaltyCooldown = 0,75 s` – minimální odstup mezi dvěma platnými
   penalizacemi.
+
+Výše penalizace roste lineárně s rychlostí nárazu:
+
+```
+Alpha   = MapRangeClamped(ImpactSpeed, MinimumPenaltySpeed, MaxPenaltySpeed, 0, 1)
+Penalty = round(Lerp(MinCollisionPenalty, MaxCollisionPenalty, Alpha))
+```
+
+Při výchozích hodnotách stojí náraz rychlostí 600 asi 19 bodů, čelní náraz při
+plné rychlosti 1400 asi 42 bodů a náraz s nitrem (nad 2000) 60 bodů.
 
 Penalizace se uplatní pouze během aktivní objednávky. Výsledek se ořízne na
 minimum `0` a při skutečné změně skóre se vyvolá `ScoreChanged(NewScore)`, takže
