@@ -293,13 +293,13 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Správně přepnout kurzor a ovládání UI.
   - **Hotovo, když:** po selhání lze hru bez problémů restartovat.
 
-- [ ] **[AI-01] Vytvořit vozidlo provozu**
+- [x] **[AI-01] Vytvořit vozidlo provozu** *(`BP_TrafficCar` jede po spline z `BP_TrafficRoute` konstantní rychlostí `Speed` a na konci smyčky plynule pokračuje od začátku; model vozidla (mesh, posun, kolize) je v proměnných `Traffic Model`, takže každý model je child Blueprint s vlastní rychlostí, první je `BP_TrafficCar_Sports`; trasa `TrafficRoute_OuterRing` vede pravým pruhem vnějšího okruhu se zaoblenými rohy; v PIE auto prošlo smyčkou dvakrát (rychlost dočasně 4000), všechny vzorky polohy ležely na trase; střed pruhu je 150 od osy silnice (body ±7350), trace v 2730 bodech kolem trasy (±95 do stran) ověřil, že auto zůstává na asfaltu; karoserie natočená yaw -90, aby délka auta ležela ve směru jízdy)*
   - Připravit jednoduchý traffic actor oddělený od hráčova auta.
   - Vést jej po spline nebo seznamu bodů konstantní rychlostí.
   - Na konci trasy bezpečně pokračovat ve smyčce.
   - **Hotovo, když:** jedno AI auto opakovaně projede trasu bez opuštění silnice.
 
-- [ ] **[AI-02] Přidat více tras a reakci na překážky**
+- [x] **[AI-02] Přidat více tras a reakci na překážky** *(čtyři trasy (vnější okruh v obou směrech, prostřední okruh a trasa středem mapy, která se na prostřední okruh napojuje; vzájemné čekání rozhoduje náhodná `Priority`), ověřené trace podél trasy na asfaltu, celkem 19 aut s rychlostmi 600–1200 (rychlejší dojíždějí pomalejší a jedou v koloně; po ~45 s v PIE žádné auto nestálo, nejmenší rozestup na trase 1158; s trasou centrem v PIE 3 měření ~40 s, napojení i odpojení bez zastavení a překryvu); `BP_TrafficCar` hlídá pás před sebou (ostatní auta provozu a hráč), od `DetectDistance` zpomaluje, na `StopDistance` stojí a po uvolnění se rozjede; v PIE: zastavené auto → auto za ním zastavilo 600 za ním a po obnovení rychlosti jelo v koloně, auto zastavilo 600 před hráčem a po uvolnění pokračovalo, protisměr ani hráč vedle pruhu falešné brzdění nevyvolaly)*
   - Přidat několik tras s omezeným počtem vozidel.
   - Před auto přidat detekci překážky.
   - Při překážce zpomalit nebo zastavit a poté pokračovat.

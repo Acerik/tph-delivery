@@ -249,3 +249,87 @@ Hraniční zdi kolem města zůstávají. Jedinou výjimkou je mezera v západn�
 (`Boundary_South_A/B`) právě v místě brány. Za okrajem podlahy auto jede dál
 ve stejné výšce (pohyb je zamčený na rovinu `DriveHeightZ`), pod ním nic není
 a vypadá to, že letí. Zpátky do města se dá vrátit jen branou.
+
+## Provoz
+
+Provoz tvoří dva Blueprinty v `Blueprints/Traffic`. Herní stav nemění a s
+`BP_DeliveryManager` nekomunikují.
+
+`BP_TrafficRoute` drží `RouteSpline` a sám nic nedělá. Trasa se zadává jako
+pole rohů `RoutePoints` (lokální souřadnice, kategorie `Traffic Route`) a
+`CornerRadius` (výchozí `600`). Construction script (`BuildRoute`) z rohů
+postaví uzavřenou smyčku: rovné úseky mezi rohy a v každém rohu oblouk o
+poloměru `CornerRadius` (zmenšeném na polovinu kratší sousední strany). Body
+spline se proto ručně neupravují, mění se jen `RoutePoints`. Actor leží ve
+výšce `Z = 42.5` (stejně jako `DriveHeightZ` hráčova auta) a střed jízdního pruhu je
+`150` od středu silnice na pravé straně ve směru jízdy (asfalt má středovou čáru v `0`, žluté krajnice v `±300` a obrubník v `±475`; vnější okruh má body v `±7350`).
+
+`BP_TrafficCar` je základ všech vozidel provozu. Root je `CarBox`
+(`BlockAllDynamic`), pod ním `VehicleMesh` bez kolize. Obsahuje
+`BPC_ScorePenaltyObstacle`, takže náraz hráče do auta penalizuje stejně jako
+jiné překážky. `EventBeginPlay` nastaví `CurrentSpeed = Speed` a uloží
+všechna vozidla provozu do `OtherCars`. Zároveň nastaví `Priority` na náhodné
+číslo 0–1. `EventTick` volá `DriveAlongRoute`:
+
+1. `UpdateObstacleGap` projde `OtherCars` a hráčův pawn (`GetPlayerPawn(0)`)
+   a pro každého zavolá `ConsiderObstacle`. Překážka je actor, který je před
+   autem (`dot(delta, forward) > 0`), bočně blíž než `DetectHalfWidth` a
+   blíž než dosavadní minimum. Výsledek je `ObstacleGap` (vzdálenost středů
+   ve směru jízdy, bez překážky `DetectDistance + 1`).
+   Pokud je překážkou jiné auto provozu a obě auta mají jedno druhé ve svém
+   pásu (např. na místě napojení tras), čeká jen auto s nižší `Priority`.
+   Druhé auto (`GetTrafficPriority`) pokračuje, takže se nečekají navzájem.
+   Hráč má vždy přednost.
+2. Cílová rychlost je `Speed * MapRangeClamped(ObstacleGap, StopDistance,
+   DetectDistance, 0, 1)`. Od `DetectDistance` auto zpomaluje, na
+   `StopDistance` stojí, a když překážka zmizí, zase se rozjede.
+3. `CurrentSpeed` se k cíli blíží `FInterpToConstant`, při brzdění rychlostí
+   `BrakeDeceleration`, při rozjezdu `Acceleration`.
+4. `DistanceAlongRoute` se posune o `CurrentSpeed * DeltaSeconds`, na konci
+   smyčky pokračuje od začátku (modulo délka spline) a `SnapToRoute` nastaví
+   polohu a yaw podle spline. Pohyb je teleport bez sweepu.
+
+Za pomalejším autem tak rychlejší auto jede v koloně jeho rychlostí. Protijedoucí
+pruh je od středu `300`, takže do pásu `DetectHalfWidth = 200` nepatří. Trasy
+se smí napojovat a sdílet úseky ve stejném směru (trasa centrem a prostřední
+okruh). Křížení v pravém úhlu funguje podle toho, kdo přijede dřív, a při
+vzájemném čekání rozhodne priorita. Čelně proti sobě ve stejném pruhu
+trasy vést nelze.
+
+Proměnné na instanci v mapě (kategorie `Traffic`):
+
+- `Route` – `BP_TrafficRoute`, po kterém auto jezdí
+- `Speed` – cestovní rychlost v cm/s (hráč má max. `1400`)
+- `StartDistance` – kde na trase auto začíná; construction script auto v editoru rovnou posadí na toto místo
+- `CurrentSpeed`, `ObstacleGap`, `OtherCars`, `Priority` – jen za běhu, needitovat
+
+Reakce na překážky (kategorie `Traffic Avoidance`, výchozí hodnoty ověřené v PIE):
+
+- `DetectDistance` – od jaké vzdálenosti středů auto zpomaluje (`1500`)
+- `StopDistance` – vzdálenost středů, na které auto stojí (`600`, tj. asi `200` mezi nárazníky)
+- `DetectHalfWidth` – poloviční šířka pásu před autem (`200`)
+- `Acceleration` – rozjezd v cm/s² (`600`)
+- `BrakeDeceleration` – brzdění v cm/s² (`4000`; musí být aspoň `Speed² / (DetectDistance - StopDistance)`, jinak auto přejede `StopDistance`)
+
+Trasy a auta v `L_DeliveryTown` (složka `Gameplay/Traffic`, celkem 19 aut, rozmístěných rovnoměrně po délce trasy):
+
+| Trasa | Body | Směr | Délka | Rychlosti aut (`Speed`) |
+|---|---|---|---|---|
+| `TrafficRoute_OuterRing` | `±7350` | po směru hodin, vnitřní pruh | ~57 800 | 6 aut: 900, 700, 1100, 800, 1000, 650 |
+| `TrafficRoute_OuterRing_CCW` | `±7650` | proti směru hodin, vnější pruh | ~60 200 | 6 aut: 850, 1050, 700, 950, 750, 1200 |
+| `TrafficRoute_MiddleRing` | `±3350` | po směru hodin | ~25 800 | 4 auta: 800, 600, 1000, 700 |
+| `TrafficRoute_Center` | `(-3350, 650)`, `(1350, 650)`, `(1350, 3350)`, `(-3350, 3350)` | po směru hodin, středem mapy (y = 650); spodní a levý úsek sdílí s prostředním okruhem | ~13 800 | 3 auta: 650, 850, 1000 |
+
+Model vozidla (kategorie `Traffic Model`, nastavuje se v Class Defaults
+childu, construction script je promítne do komponent):
+
+- `VehicleMeshAsset` – mesh karoserie
+- `MeshOffset` – posun a natočení meshe vůči středu `CarBox`; přední část vozidla musí mířit na `+X`
+- `CollisionExtent` – poloviční rozměry `CarBox`
+- `HeightOffset` – výška středu `CarBox` nad spline (výchozí `74.5`)
+
+Každý model vozidla je child Blueprint `BP_TrafficCar` (`BP_TrafficCar_<Model>`)
+s vlastními výchozími hodnotami. Díly navíc (např. kola) se přidají jako
+komponenty pod `VehicleMesh`, aby sledovaly `MeshOffset`. První model je
+`BP_TrafficCar_Sports` (karoserie a kola sportovního auta, `Speed = 900`,
+`MeshOffset` = `(0, 0, -74.5)`, yaw `-90`, protože mesh SportsCar má předek na `+Y`).
