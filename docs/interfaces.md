@@ -249,3 +249,45 @@ Hraniční zdi kolem města zůstávají. Jedinou výjimkou je mezera v západn�
 (`Boundary_South_A/B`) právě v místě brány. Za okrajem podlahy auto jede dál
 ve stejné výšce (pohyb je zamčený na rovinu `DriveHeightZ`), pod ním nic není
 a vypadá to, že letí. Zpátky do města se dá vrátit jen branou.
+
+## Provoz
+
+Provoz tvoří dva Blueprinty v `Blueprints/Traffic`. Herní stav nemění a s
+`BP_DeliveryManager` nekomunikují.
+
+`BP_TrafficRoute` drží `RouteSpline` a sám nic nedělá. Trasa se zadává jako
+pole rohů `RoutePoints` (lokální souřadnice, kategorie `Traffic Route`) a
+`CornerRadius` (výchozí `600`). Construction script (`BuildRoute`) z rohů
+postaví uzavřenou smyčku: rovné úseky mezi rohy a v každém rohu oblouk o
+poloměru `CornerRadius` (zmenšeném na polovinu kratší sousední strany). Body
+spline se proto ručně neupravují, mění se jen `RoutePoints`. Actor leží ve
+výšce `Z = 42.5` (stejně jako `DriveHeightZ` hráčova auta) a střed jízdního pruhu je
+`150` od středu silnice na pravé straně ve směru jízdy (asfalt má středovou čáru v `0`, žluté krajnice v `±300` a obrubník v `±475`; vnější okruh má body v `±7350`).
+
+`BP_TrafficCar` je základ všech vozidel provozu. Root je `CarBox`
+(`BlockAllDynamic`), pod ním `VehicleMesh` bez kolize. Obsahuje
+`BPC_ScorePenaltyObstacle`, takže náraz hráče do auta penalizuje stejně jako
+jiné překážky. `EventTick` volá `AdvanceAlongRoute`, který posune
+`DistanceAlongRoute` o `Speed * DeltaSeconds`, na konci smyčky pokračuje od
+začátku (modulo délka spline) a `SnapToRoute` nastaví polohu a yaw podle
+spline. Pohyb je teleport bez sweepu.
+
+Proměnné na instanci v mapě (kategorie `Traffic`):
+
+- `Route` – `BP_TrafficRoute`, po kterém auto jezdí
+- `Speed` – rychlost v cm/s (hráč má max. `1400`)
+- `StartDistance` – kde na trase auto začíná; construction script auto v editoru rovnou posadí na toto místo
+
+Model vozidla (kategorie `Traffic Model`, nastavuje se v Class Defaults
+childu, construction script je promítne do komponent):
+
+- `VehicleMeshAsset` – mesh karoserie
+- `MeshOffset` – posun a natočení meshe vůči středu `CarBox`; přední část vozidla musí mířit na `+X`
+- `CollisionExtent` – poloviční rozměry `CarBox`
+- `HeightOffset` – výška středu `CarBox` nad spline (výchozí `74.5`)
+
+Každý model vozidla je child Blueprint `BP_TrafficCar` (`BP_TrafficCar_<Model>`)
+s vlastními výchozími hodnotami. Díly navíc (např. kola) se přidají jako
+komponenty pod `VehicleMesh`, aby sledovaly `MeshOffset`. První model je
+`BP_TrafficCar_Sports` (karoserie a kola sportovního auta, `Speed = 900`,
+`MeshOffset` = `(0, 0, -74.5)`, yaw `-90`, protože mesh SportsCar má předek na `+Y`).

@@ -293,7 +293,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Správně přepnout kurzor a ovládání UI.
   - **Hotovo, když:** po selhání lze hru bez problémů restartovat.
 
-- [ ] **[AI-01] Vytvořit vozidlo provozu**
+- [x] **[AI-01] Vytvořit vozidlo provozu** *(`BP_TrafficCar` jede po spline z `BP_TrafficRoute` konstantní rychlostí `Speed` a na konci smyčky plynule pokračuje od začátku; model vozidla (mesh, posun, kolize) je v proměnných `Traffic Model`, takže každý model je child Blueprint s vlastní rychlostí, první je `BP_TrafficCar_Sports`; trasa `TrafficRoute_OuterRing` vede pravým pruhem vnějšího okruhu se zaoblenými rohy; v PIE auto prošlo smyčkou dvakrát (rychlost dočasně 4000), všechny vzorky polohy ležely na trase; střed pruhu je 150 od osy silnice (body ±7350), trace v 2730 bodech kolem trasy (±95 do stran) ověřil, že auto zůstává na asfaltu; karoserie natočená yaw -90, aby délka auta ležela ve směru jízdy)*
   - Připravit jednoduchý traffic actor oddělený od hráčova auta.
   - Vést jej po spline nebo seznamu bodů konstantní rychlostí.
   - Na konci trasy bezpečně pokračovat ve smyčce.
