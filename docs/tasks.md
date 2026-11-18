@@ -263,7 +263,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Odstranit slepá místa, ze kterých se auto obtížně vrací.
   - **Hotovo, když:** hráč se může rozhodovat mezi více cestami.
 
-- [ ] **[MAP-07] Rozšířit doručovací místa** *(rozpracováno: na mapě je 13 bodů včetně 9 nových ve vnějším pásu a manager v PIE načte všech 13; v PIE ověřeno vyzvednutí jen na DeliveryPoint_5, ostatní nové body zbývá projet)*
+- [x] **[MAP-07] Rozšířit doručovací místa** *(na mapě je 13 bodů rozložených po celé mapě (centrum, prostřední okruh, vnější okruh na všech čtyřech stranách) a manager v PIE načte všech 13; trace shora ověřil, že trigger každého bodu leží na asfaltu nebo na něj zasahuje (bod 6 u budovy je dosažitelný ze západu); ve třech PIE během se auto přes bDebugDrive rozjelo 1000 jednotek (u bodu 6 700) před bodem v pravém pruhu a vjelo do něj; všech 13 bodů reagovalo: pickup 0, 1, 2, 4, 6, 7, 9, 10, delivery 2, 3, 5, 6, 7, 8, 10, 11, 12 (u bodu 11 doložené tím, že hned vznikla další aktivní objednávka); 13 objednávek mělo 13 různých dvojic a pickup se nikdy nerovnal deliveru)*
   - Připravit přibližně 10–15 bodů s různými vzdálenostmi.
   - Rozložit je po celé mapě.
   - Každý bod samostatně projet a ověřit.
