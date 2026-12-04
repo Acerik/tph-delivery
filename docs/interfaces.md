@@ -21,6 +21,18 @@ Tlačítko `Btn_Play` otevře `L_DeliveryTown`, kde se použije dosavadní
 ovládání (`WASD`/šipky a levý Shift). Případná budoucí nápověda a nastavení
 hlasitosti patří do menu widgetu, nikoli do gameplay manageru.
 
+`WBP_MainMenu` obsahuje `Slider_Volume` s rozsahem 0–1 a vedle něj
+zobrazuje aktuální hlasitost v procentech. Nula vypne zvuk.
+`BP_DeliveryGameInstance` drží `MasterVolume`, ukládá jej do existujícího
+`BP_DeliverySaveGame` ve slotu `DeliverySave` a používá
+`SMix_GameVolume` pro změnu hlasitosti hlavní třídy zvuku. Výchozí hodnota
+nové i starší uložené hry je 1. `BP_SportsCarPawn` přehrává smyčku
+`engine-idle` přes `EngineAudio` při stání i jízdě. `WBP_DeliveryHUD`
+přehrává `reward` při převzetí a doručení, `car-crash` při odečtu bodů,
+`car-horn` při selhání objednávky a `nitro-activation` při přechodu nitra
+do aktivního stavu. Hlasitosti efektů jsou nižší než výchozí hlasitost a
+podléhají stejnému nastavení v menu.
+
 ## Delivery gameplay
 
 Gameplay stav vlastní `BP_DeliveryManager`. Mapa pouze hlásí interakce s doručovacími body a UI pouze zobrazuje data, která manager poskytne.

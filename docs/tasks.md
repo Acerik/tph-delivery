@@ -306,6 +306,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - **Hotovo, když:** provoz mapu oživuje, ale nevytváří trvalé zácpy.
 
 - [ ] **[AUDIO-01] Přidat základní zvuky**
+  - Zapojeno: převzetí, doručení, penalizace, selhání, nitro a smyčka motoru; zbývá poslechové ověření efektů při skutečných herních událostech.
   - Přidat zvuk převzetí, doručení, penalizace a selhání.
   - Nastavit hlasitost vůči motoru auta.
   - Zabránit vícenásobnému přehrání jednoho eventu.
