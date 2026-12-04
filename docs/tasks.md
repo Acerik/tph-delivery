@@ -328,7 +328,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Člověk A – Gameplay a build
 
-- [ ] **[POLISH-01] Ošetřit chybové stavy**
+- [X] **[POLISH-01] Ošetřit chybové stavy**
   - Zabránit stejnému pickup a delivery bodu a více objednávkám současně.
   - Ošetřit smazaný nebo neplatný delivery point.
   - Odstranit nebo skrýt dočasné diagnostické výpisy.
@@ -340,7 +340,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Ověřit rovnováhu mezi rychlostí a opatrností.
   - **Hotovo, když:** riskantní jízda není vždy nejlepší strategie.
 
-- [ ] **[BUILD-01] Vytvořit samostatný build**
+- [X] **[BUILD-01] Vytvořit samostatný build**
   - Nastavit platformu, název projektu a mapy pro packaging.
   - Spustit Development build mimo Unreal Editor.
   - Ověřit vstupy, ukládání a načtení správné mapy.
@@ -366,7 +366,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Sjednotit barvy, fonty a velikosti HUD.
   - **Hotovo, když:** nový hráč zvládne hru bez ústního vysvětlování.
 
-- [ ] **[POLISH-05] Zkontrolovat výkon**
+- [X] **[POLISH-05] Zkontrolovat výkon**
   - Sledovat FPS v nejnáročnější části mapy.
   - Omezit traffic a zbytečně složité kolize.
   - U opakovaných dekorací podle potřeby použít instancing.
