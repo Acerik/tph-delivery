@@ -22,7 +22,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Společné
 
-- [ ] **[SETUP-01] Ověřit současný stav vozidla** *(základní jízda a pohyb fungují)*
+- [X] **[SETUP-01] Ověřit současný stav vozidla** *(základní jízda a pohyb fungují)*
   - Vyzkoušet rozjezd, zatáčení, couvání, kameru a fyzikální kolize.
   - Zkontrolovat, zda se auto při běžné jízdě nezasekává nebo nepropadá mapou.
   - Navrhnout vrácení převráceného auta, například klávesou R.
@@ -39,7 +39,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Původní test-map ponechat pro izolované testování vozidla.
   - **Hotovo, když:** novou mapu lze otevřít a samostatně spustit.
 
-- [ ] **[SETUP-04] Nastavit výchozí mapu a GameMode** *(konfigurace a PIE test hotové přes Unreal MCP, zbývá kontrola po restartu editoru)*
+- [X] **[SETUP-04] Nastavit výchozí mapu a GameMode** *(konfigurace a PIE test hotové přes Unreal MCP, zbývá kontrola po restartu editoru)*
   - Nastavit L_DeliveryTown jako Editor Startup Map a Game Default Map.
   - Po vytvoření BP_DeliveryGameMode jej nastavit jako výchozí GameMode.
   - Nastavení ověřit po novém otevření projektu.
@@ -57,7 +57,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Určit, která data poskytuje gameplay a která UI pouze zobrazuje.
   - **Hotovo, když:** oba lidé mohou pracovat bez průběžného přejmenovávání assetů.
 
-- [ ] **[SETUP-07] Ověřit čisté spuštění projektu**
+- [X] **[SETUP-07] Ověřit čisté spuštění projektu**
   - Otevřít projekt na druhém počítači nebo z čistého klonu.
   - Ověřit, že není závislý na lokálních generovaných souborech.
   - **Hotovo, když:** oba vývojáři spustí stejnou funkční verzi.
@@ -201,7 +201,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 - [X] Doručení přidá body právě jednou.
 - [X] Po doručení vznikne nová platná objednávka.
 - [X] HUD odpovídá stavu, času a skóre manageru.
-- [ ] Celý průchod proběhne bez Blueprint runtime errorů.
+- [X] Celý průchod proběhne bez Blueprint runtime errorů.
 
 ## Etapa 2 – dokončení MVP
 
@@ -251,7 +251,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 
 ### Člověk B – World/UI
 
-- [ ] **[MAP-05] Nahradit blockout low-poly prostředím**
+- [X] **[MAP-05] Nahradit blockout low-poly prostředím**
   - Postupně přidat domy, silnice, parky a dekorace.
   - Zachovat otestované rozměry silnic a průjezdnost.
   - Dekorace neumisťovat do gameplay Blueprintů.
@@ -269,7 +269,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Každý bod samostatně projet a ověřit.
   - **Hotovo, když:** objednávky využívají celou mapu a rychle se neopakují.
 
-- [ ] **[MAP-08] Přidat překážky**
+- [X] **[MAP-08] Přidat překážky**
   - Použít značky, popelnice, ploty nebo zaparkovaná auta.
   - Nastavit jednoduché a spolehlivé kolize.
   - Neblokovat delivery triggery ani povinné průjezdy.
@@ -322,7 +322,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
 - [X] Restart vytvoří čistou novou hru.
 - [X] Rekord zůstane zachovaný po novém spuštění.
 - [X] Všechna doručovací místa jsou dosažitelná.
-- [ ] Provoz neblokuje kritická místa.
+- [X] Provoz neblokuje kritická místa.
 
 ## Etapa 3 – dokončení a odevzdání
 
