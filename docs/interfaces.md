@@ -10,6 +10,17 @@
 - `DT_` – data tables
 - `L_` – mapy
 
+## Hlavní menu
+
+`GameDefaultMap` je `/Game/Levels/L_MainMenu`; `EditorStartupMap` zůstává
+`L_DeliveryTown` pro úpravy hry. Mapa menu má vlastní
+`BP_MainMenuGameMode` bez hráčova pawna. Při `BeginPlay` vytvoří
+`WBP_MainMenu`, který přepne vstup do UI režimu a zobrazí kurzor.
+Tlačítko `Btn_Play` otevře `L_DeliveryTown`, kde se použije dosavadní
+`BP_DeliveryGameMode` a `WBP_DeliveryHUD`. Menu zároveň ukazuje stručné
+ovládání (`WASD`/šipky a levý Shift). Případná budoucí nápověda a nastavení
+hlasitosti patří do menu widgetu, nikoli do gameplay manageru.
+
 ## Delivery gameplay
 
 Gameplay stav vlastní `BP_DeliveryManager`. Mapa pouze hlásí interakce s doručovacími body a UI pouze zobrazuje data, která manager poskytne.
