@@ -18,7 +18,7 @@
 `WBP_MainMenu`, který přepne vstup do UI režimu a zobrazí kurzor.
 Tlačítko `Btn_Play` otevře `L_DeliveryTown`, kde se použije dosavadní
 `BP_DeliveryGameMode` a `WBP_DeliveryHUD`. Menu zároveň ukazuje stručné
-ovládání (`WASD`/šipky a levý Shift). Případná budoucí nápověda a nastavení
+ovládání (`WASD`/šipky, levý Shift a E pro klakson). Případná budoucí nápověda a nastavení
 hlasitosti patří do menu widgetu, nikoli do gameplay manageru.
 
 `WBP_MainMenu` obsahuje `Slider_Volume` s rozsahem 0–1 a vedle něj
@@ -27,11 +27,15 @@ zobrazuje aktuální hlasitost v procentech. Nula vypne zvuk.
 `BP_DeliverySaveGame` ve slotu `DeliverySave` a používá
 `SMix_GameVolume` pro změnu hlasitosti hlavní třídy zvuku. Výchozí hodnota
 nové i starší uložené hry je 1. `BP_SportsCarPawn` přehrává smyčku
-`engine-idle` přes `EngineAudio` při stání i jízdě. `WBP_DeliveryHUD`
+`engine-idle` přes `EngineAudio` při stání i jízdě. Funkce
+`UpdateEngineAudio` každý snímek mění rychlost přehrávání podle délky
+`CarMovement.Velocity`: rychlost 0–2200 cm/s mapuje na násobitel 0,9–1,8
+a změnu vyhlazuje pomocí `FInterpTo` (rychlost 4). `WBP_DeliveryHUD`
 přehrává `reward` při převzetí a doručení, `car-crash` při odečtu bodů,
 `car-horn` při selhání objednávky a `nitro-activation` při přechodu nitra
 do aktivního stavu. Hlasitosti efektů jsou nižší než výchozí hlasitost a
-podléhají stejnému nastavení v menu.
+podléhají stejnému nastavení v menu. Hráč stiskem E přehraje jednorázově
+`car-horn` z `BP_SportsCarPawn`.
 
 ## Delivery gameplay
 
