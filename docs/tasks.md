@@ -187,7 +187,7 @@ Tento dokument je společný checklist pro vývoj hry ve dvou lidech. Hlavní ú
   - Při nové hře nastavit správné výchozí hodnoty.
   - **Hotovo, když:** restart nezobrazí data z minulé hry.
 
-- [ ] **[UI-05] Přidat navigaci k cíli**
+- [x] **[UI-05] Přidat navigaci k cíli** *(šipka a vzdálenost v HUDu sledují aktivní pickup/delivery bod; růžová odpovídá pickup markeru, modrá delivery markeru; přepnutí, skrytí šipky do 20 m a skrytí při neaktivní objednávce ověřeno v PIE přes Unreal MCP)*
   - Přidat world-space marker nebo šipku ukazující směr.
   - Navázat ji na právě aktivní pickup nebo delivery point.
   - Skrýt ji, pokud není objednávka aktivní.

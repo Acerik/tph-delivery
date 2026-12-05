@@ -270,6 +270,20 @@ uprostřed obrazovky těsně pod `PB_TimeRemaining`. Zpráva se skryje po `1,25 
 přes `HideScoreFeedback`. Opakované volání stejného timeru obnoví jeho čas,
 takže se několik rychlých změn nepřekrývá a vždy zůstane vidět poslední změna.
 
+### Navigace k cíli
+
+`WBP_DeliveryHUD` zobrazuje pod autem panel `Nav_Background` se směrovou
+šipkou se stopkou `Txt_NavArrow` a textem `Txt_NavInfo` (fáze objednávky a přímá
+vzdálenost v metrech). `StartNavigationTimer` při vytvoření HUDu spustí
+`UpdateNavigation` každých 0,1 s. Funkce čte aktivní bod z
+`BP_DeliveryManager.CurrentOrder`: před vyzvednutím `PickupPoint`, potom
+`DeliveryPoint`. Šipka se otáčí vůči směru jízdy auta (lokální osa +Y),
+takže při cíli přímo vpředu míří vzhůru. Do 20 m od cíle se šipka skryje,
+text vzdálenosti zůstává; pokud není aktivní objednávka, skryje se celý
+panel. Barvy odpovídají skutečným markerům: pickup je růžový/fialový,
+delivery modrý. Vzdálenost je vzdušnou čarou, nikoli délka trasy po
+silnicích.
+
 ### Nitro
 
 Nitro vlastní `BP_SportsCarPawn` (kategorie proměnných `Nitro`). `EventTick`
