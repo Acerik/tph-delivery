@@ -23,6 +23,22 @@ hlasitosti patří do menu widgetu, nikoli do gameplay manageru.
 
 `WBP_MainMenu` obsahuje `Slider_Volume` s rozsahem 0–1 a vedle něj
 zobrazuje aktuální hlasitost v procentech. Nula vypne zvuk.
+Volba `Combo_FPS` nabízí 30, 60, 120, 144, 160 FPS a režim bez limitu.
+Výchozí limit je 60 FPS. `BP_DeliveryGameInstance` ukládá `MaxFPS` do
+`BP_DeliverySaveGame` a při startu nastaví limit přes `GameUserSettings`.
+Obě mapy jsou uvedené v `MapsToCook`, aby tlačítka pro přechod mezi menu
+a hrou fungovala i v zabalené hře.
+
+## Pauza během hry
+
+`BP_SportsCarPawn` na ESC vytvoří `WBP_PauseMenu` nad herním levelem,
+pozastaví hru, zobrazí kurzor a přepne vstup do režimu Game and UI.
+Widget ukazuje stručné ovládání. Tlačítko Pokračovat nebo další ESC hru
+odpozastaví, skryje widget a vrátí vstup do hry. Tlačítko Hlavní menu
+nejprve odpozastaví hru a poté otevře `/Game/Levels/L_MainMenu`.
+
+## Audio
+
 `BP_DeliveryGameInstance` drží `MasterVolume`, ukládá jej do existujícího
 `BP_DeliverySaveGame` ve slotu `DeliverySave` a používá
 `SMix_GameVolume` pro změnu hlasitosti hlavní třídy zvuku. Výchozí hodnota
