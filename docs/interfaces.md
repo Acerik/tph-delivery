@@ -53,6 +53,11 @@ se stejná rotace přehraje opačně do výchozí polohy. Výchozí hodnota
 v kategorii `Horn Reaction`. Během čekání, převrácení i návratu se další
 reakce na klakson ignoruje. Po úplném návratu může traktor reagovat znovu.
 
+Při prvním převrácení v jednom běhu hry se po dohrání třísekundového zvuku
+`tractor-tipping-cars` přehraje také `cars-tipping-burak-hlaska`. Další
+převrácení už hlášku nespustí. Jednorázový příznak drží
+`BP_DeliveryManager.bFirstTractorTipTriggered`, takže nová hra jej vynuluje.
+
 ## Audio
 
 `BP_DeliveryGameInstance` drží `MasterVolume`, ukládá jej do existujícího
