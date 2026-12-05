@@ -29,6 +29,12 @@ Výchozí limit je 60 FPS. `BP_DeliveryGameInstance` ukládá `MaxFPS` do
 Obě mapy jsou uvedené v `MapsToCook`, aby tlačítka pro přechod mezi menu
 a hrou fungovala i v zabalené hře.
 
+`Combo_GameMode` nabízí `Volná jízda` (výchozí volba) a
+`Zkracující se čas`. Výběr se pro aktuální spuštění hry drží v
+`BP_DeliveryGameInstance.bProgressiveMode` a `BP_DeliveryManager` jej čte při
+vytváření každé objednávky. Při novém otevření hlavního menu se volba vrací
+na `Volná jízda`.
+
 ## Pauza během hry
 
 `BP_SportsCarPawn` na ESC vytvoří `WBP_PauseMenu` nad herním levelem,
@@ -120,12 +126,22 @@ celé sekundy, ale `CurrentOrder` uchovává přesnou desetinnou hodnotu.
 Všechny balanční hodnoty jsou editovatelné v `BP_DeliveryManager` v kategorii
 `Delivery Balance`:
 
-- `MinimumDeliveryTime = 40` – nejkratší povolený čas zakázky,
+- `MinimumDeliveryTime = 30` – nejkratší povolený čas zakázky,
 - `MaximumDeliveryTime = 120` – nejdelší povolený čas zakázky,
 - `SecondsPer1000Units = 5` – základní čas podle délky,
 - `TurnBufferSeconds = 12` – pevná časová rezerva,
 - `RouteDetourMultiplier = 1.25` – násobek pro objížďky; `1.25` znamená
   navýšení vzdálenostní části času o 25 %.
+
+Ve volném režimu zůstává uvedený výpočet a minimum `30 s` stejné bez ohledu
+na počet doručení. Ve zkracovacím režimu se čas určuje takto:
+
+`clamp(TurnBufferSeconds + RouteTime − ProgressiveSecondsPerDelivery × CompletedDeliveries, ProgressiveMinimumTime, MaximumDeliveryTime)`
+
+`ProgressiveSecondsPerDelivery = 6 s` a `ProgressiveMinimumTime = 15 s` jsou
+editovatelné u manageru v kategorii `Delivery Balance`. Po dosažení minima
+má hráč na doručení 15 sekund; zkracování už se nezastaví na minimu volného
+režimu 30 sekund.
 
 `CurrentScore` začíná při nové hře na `0`. Jediné platné dokončení objednávky
 přičte odměnu právě jednou a následně vyvolá `ScoreChanged(NewScore)` s už

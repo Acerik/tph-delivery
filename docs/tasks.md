@@ -405,9 +405,10 @@ Začít je řešit až po dokončení a otestování celého MVP.
   - Přidat seznam objednávek do HUD.
   - Oddělit timer a cíle jednotlivých zásilek.
 
-- [ ] **Rostoucí obtížnost**
-  - Postupně zkracovat čas nebo zvyšovat provoz.
-  - Nastavit horní limit, aby hra zůstala hratelná.
+- [x] **Rostoucí obtížnost** *(volba režimu v hlavním menu; ve zkracovacím režimu se po každém doručení odečte 6 s od času vypočteného z trasy, aktuální minimum je 15 s; volný režim zachovává výpočet bez odečtu a aktuální minimum 30 s; funkce obou režimů byla ověřena v PIE)*
+  - Nabídnout v menu volný režim a režim se zkracujícím se časem.
+  - Ve zkracovacím režimu odečítat nastavitelný počet sekund za každou dokončenou zásilku.
+  - Použít nízké samostatné minimum času, aby se hra postupně stala velmi obtížnou.
 
 - [ ] **Peníze a vylepšení vozidla**
   - Oddělit peníze od výsledného skóre.
