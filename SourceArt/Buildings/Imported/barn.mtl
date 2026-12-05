@@ -1,0 +1,3 @@
+newmtl barn_Mat
+Kd 1 1 1
+map_Kd barn_BaseColor.png
