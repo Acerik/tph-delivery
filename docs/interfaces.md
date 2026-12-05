@@ -37,6 +37,16 @@ Widget ukazuje stručné ovládání. Tlačítko Pokračovat nebo další ESC hr
 odpozastaví, skryje widget a vrátí vstup do hry. Tlačítko Hlavní menu
 nejprve odpozastaví hru a poté otevře `/Game/Levels/L_MainMenu`.
 
+## Reakce traktorů na klakson
+
+`BP_TractorModel` po zatroubení v dosahu `HornReactionRadius` čeká náhodně
+`HornReactionDelayMin` až `HornReactionDelayMax` sekund a spustí animaci
+převrácení se zvukem. Po `HornReturnDelay` sekundách od začátku převrácení
+se stejná rotace přehraje opačně do výchozí polohy. Výchozí hodnota
+`HornReturnDelay` je `60` sekund; je editovatelná u každé instance v mapě
+v kategorii `Horn Reaction`. Během čekání, převrácení i návratu se další
+reakce na klakson ignoruje. Po úplném návratu může traktor reagovat znovu.
+
 ## Audio
 
 `BP_DeliveryGameInstance` drží `MasterVolume`, ukládá jej do existujícího
