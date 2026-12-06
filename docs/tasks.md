@@ -419,7 +419,7 @@ Začít je řešit až po dokončení a otestování celého MVP.
   - Ukládání nejvyšší výsledku
   - možnost odebrat uložená data v menu (smazat všechno uložené)
 
-- [ ] **Výběr vozidla**
+- [x] **Výběr vozidla** *(menu podle volby zobrazí sportovní auto, autobus nebo prodejní vozík ve 3D scéně a přepne popis rychlosti a rozjezdu; volba obou nových vozidel, přechod do L_DeliveryTown, správný pawn a pohyb byly ověřeny v PIE přes Unreal MCP)*
   - Přidat výběr vozidla do menu? nebo vlastní položka / level kde bude vidět výběr vozidla
   - Vozidla budou mít jinou maximální rychlost.
   - Bus
@@ -433,7 +433,7 @@ Začít je řešit až po dokončení a otestování celého MVP.
   - Zobrazit stav nitra v HUD bez Ticku.
   - **Hotovo, když:** nitro se nabíjí jízdou, Shift zrychlí auto až do vyčerpání a bar v HUD odpovídá stavu.
 
-- [ ] **Více vozidel**
+- [x] **Více vozidel** *(BP_BusPawn a BP_VendorCartPawn dědí společné řízení, nitro, zvuk, pauzu a gameplay integraci z BP_SportsCarPawn; mají vlastní model, kameru, maximální rychlost a zrychlení; obě varianty byly zkompilovány a ověřeny v PIE)*
   - Připravit společný rodičovský Vehicle Blueprint.
   - Přidat výběr vozidla a rozdílné vlastnosti.
 

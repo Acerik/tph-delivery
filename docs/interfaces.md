@@ -29,6 +29,32 @@ Výchozí limit je 60 FPS. `BP_DeliveryGameInstance` ukládá `MaxFPS` do
 Obě mapy jsou uvedené v `MapsToCook`, aby tlačítka pro přechod mezi menu
 a hrou fungovala i v zabalené hře.
 
+`Combo_Vehicle` nabízí sportovní auto, autobus a prodejní vozík. Modely
+jsou umístěné ve scéně `L_MainMenu`; menu podle volby zobrazuje právě
+vybrané vozidlo. Panel menu je vlevo, aby náhled nezakrýval.
+Náhled vozíku stojí v jízdním pruhu a jeho delší osa míří podél silnice.
+`Txt_VehicleStats` při změně volby ukazuje přibližnou maximální
+rychlost v km/h a charakter rozjezdu. `WBP_MainMenu` uloží vybraný index
+(`0` sportovní auto, `1` autobus, `2` vozík) do
+`BP_DeliveryGameInstance.SelectedVehicleIndex`. Při novém otevření menu se
+volba vrátí na sportovní auto. `BP_DeliveryGameMode.SelectPlayerVehicle`
+před vytvořením HUDu nahradí výchozí pawn vybraným child Blueprintem.
+Výběr trvá jen během aktuálního spuštění hry a po restartu úrovně zůstává
+zachovaný.
+
+`BP_BusPawn` a `BP_VendorCartPawn` dědí gameplay funkce z
+`BP_SportsCarPawn`, proto fungují stávající casty v HUDu a doručovacích
+bodech. Pohyb používá skrytý kolizní mesh původního auta; viditelné modely
+jsou samostatné komponenty bez kolize. Jejich velikost se proto nemusí
+shodovat přesně s kolizním tvarem. Autobus má `MaxSpeed = 850 cm/s` a
+`Acceleration = 900 cm/s²`, vozík `1050` a `1300`, sportovní auto zachovává
+`1400` a `1800`. Kamery variant mají vlastní délku ramene a jsou natočené
+za vozidlo.
+Viditelný mesh vozíku je výškově zarovnaný s kolizním tělem, aby kola
+nezapadala do vozovky. `WBP_DeliveryHUD.UpdateNavigation` nejprve ověřuje
+platnost hráčova pawna; během výměny vozidla tak nepřistupuje k prázdné
+referenci.
+
 `Combo_GameMode` nabízí `Volná jízda` (výchozí volba) a
 `Zkracující se čas`. Výběr se pro aktuální spuštění hry drží v
 `BP_DeliveryGameInstance.bProgressiveMode` a `BP_DeliveryManager` jej čte při
