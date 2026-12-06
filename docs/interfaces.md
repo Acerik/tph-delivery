@@ -17,7 +17,9 @@
 `BP_MainMenuGameMode` bez hráčova pawna. Při `BeginPlay` vytvoří
 `WBP_MainMenu`, který přepne vstup do UI režimu a zobrazí kurzor.
 Tlačítko `Btn_Play` otevře `L_DeliveryTown`, kde se použije dosavadní
-`BP_DeliveryGameMode` a `WBP_DeliveryHUD`. Menu zároveň ukazuje stručné
+`BP_DeliveryGameMode` a `WBP_DeliveryHUD`. Vedle něj je `Btn_Quit` s textem
+„UKONČIT HRU“; jeho `OnClicked` volá `QuitGame` s volbou `Quit`, která v
+samostatné hře zavře aplikaci. Menu zároveň ukazuje stručné
 ovládání (`WASD`/šipky, levý Shift a E pro klakson). Případná budoucí nápověda a nastavení
 hlasitosti patří do menu widgetu, nikoli do gameplay manageru.
 
