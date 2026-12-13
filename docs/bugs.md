@@ -1,5 +1,39 @@
 # Známé chyby
 
+## Provoz se časem slije do kolon a město zůstane bez aut
+
+**Stav:** opraveno
+
+### Příčina
+
+Každé auto provozu jezdilo po uzavřené smyčce vlastní pevnou rychlostí `Speed`
+(650–1200). Rychlejší auto vždy dojelo pomalejší, zastavilo se v jeho pásu
+(`ObstacleGap`) a od té doby jelo za ním. Nic kolonu znovu nerozdělilo, takže
+se po pár minutách auta každé trasy slila do jedné kolony za nejpomalejším autem
+a většina města zůstala prázdná. Stejně trvalá kolona vznikla i po každém
+zastavení za hráčem.
+
+### Řešení (`BP_TrafficCar`)
+
+Nová funkce `UpdateRouteHeadway` (volá ji `DriveAlongRoute` po
+`UpdateObstacleGap`) udržuje rovnoměrné rozestupy, podobně jako se řeší
+shlukování autobusů. Auto měří vzdálenost po trase k dalšímu autu na stejné
+trase (`RouteGap`) a porovná ji s ideální mezerou `délka trasy / počet aut`.
+Když je mezera větší, zrychlí (až `1.5 × Speed`, max `1300`), když je menší,
+zpomalí (až `0.6 × Speed`). Cílová rychlost vychází z `CruiseSpeed` místo
+`Speed`. Brzdění před překážkou zůstalo beze změny. Vzorec a parametry
+(`Traffic Headway`) jsou v `docs/interfaces.md`.
+
+### Ověření (PIE přes Unreal MCP)
+
+- Po startu se rychlosti aut na každé trase sblížily (např. `TrafficRoute_OuterRing_CCW`:
+  všech 6 aut `885`, mezery 7 400–12 700 při ideálu 10 028).
+- Zátěžový test: auto 0 na vnějším okruhu zastaveno (`Speed = 0`). Všech
+  5 dalších aut trasy postupně stálo v koloně 600 za sebou. Po obnovení
+  `Speed = 900` byly mezery po ~60 s 4 700–18 600 a po ~120 s 7 200–12 300
+  při ideálu 9 628, takže se kolona úplně rozpadla.
+- V logu nebyla žádná chyba Blueprintu.
+
 ## Auto se po nárazu nemůže rozjet ani vycouvat
 
 **Stav:** opraveno

@@ -421,16 +421,51 @@ všechna vozidla provozu do `OtherCars`. Zároveň nastaví `Priority` na náhod
    pásu (např. na místě napojení tras), čeká jen auto s nižší `Priority`.
    Druhé auto (`GetTrafficPriority`) pokračuje, takže se nečekají navzájem.
    Hráč má vždy přednost.
-2. Cílová rychlost je `Speed * MapRangeClamped(ObstacleGap, StopDistance,
+2. `UpdateRouteHeadway` spočítá `CruiseSpeed`, aby auta na trase držela
+   rovnoměrné rozestupy (viz Rozestupy na trase níže).
+3. Cílová rychlost je `CruiseSpeed * MapRangeClamped(ObstacleGap, StopDistance,
    DetectDistance, 0, 1)`. Od `DetectDistance` auto zpomaluje, na
    `StopDistance` stojí, a když překážka zmizí, zase se rozjede.
-3. `CurrentSpeed` se k cíli blíží `FInterpToConstant`, při brzdění rychlostí
+4. `CurrentSpeed` se k cíli blíží `FInterpToConstant`, při brzdění rychlostí
    `BrakeDeceleration`, při rozjezdu `Acceleration`.
-4. `DistanceAlongRoute` se posune o `CurrentSpeed * DeltaSeconds`, na konci
+5. `DistanceAlongRoute` se posune o `CurrentSpeed * DeltaSeconds`, na konci
    smyčky pokračuje od začátku (modulo délka spline) a `SnapToRoute` nastaví
    polohu a yaw podle spline. Pohyb je teleport bez sweepu.
 
-Za pomalejším autem tak rychlejší auto jede v koloně jeho rychlostí. Protijedoucí
+### Rozestupy na trase (headway)
+
+Na uzavřené smyčce by rychlejší auto vždy dojelo pomalejší a už by za ním
+zůstalo. Po pár minutách by se tak všechna auta jedné trasy slila do jedné
+kolony a zbytek města by zůstal prázdný. Proto `UpdateRouteHeadway` v každém
+snímku:
+
+- projde `OtherCars` a u aut na stejné `Route` (data čte přes
+  `GetRouteProgress`) spočítá vzdálenost po trase k nejbližšímu autu před sebou:
+  `RouteGap = (jeho DistanceAlongRoute - moje + délka) mod délka`. Pokud je
+  auto na trase samo, `RouteGap` se rovná délce trasy.
+- spočítá `RouteCarCount` (počet aut na trase) a
+  `IdealRouteGap = délka trasy / RouteCarCount`,
+- nastaví `CruiseSpeed = min(MaxCruiseSpeed, Speed * clamp(1 + HeadwayGain *
+  (RouteGap / IdealRouteGap - 1), MinCruiseFactor, MaxCruiseFactor))`.
+
+Auto, které má před sebou velkou mezeru, zrychlí. Auto, které někoho dojíždí,
+zpomalí. Auta se tak na trase sama rovnoměrně rozprostřou a kolona, např. po
+zastavení za hráčem, se rozpadne. `Speed` dál určuje, jak rychle auto jezdí ve
+srovnání s ostatními. V ustáleném stavu jedou všechna auta jedné trasy stejně
+rychle a pomalejší auta mají před sebou větší mezeru. `ObstacleGap` dál hlídá
+skutečné překážky a má přednost.
+
+Nastavení (kategorie `Traffic Headway`, výchozí hodnoty ověřené v PIE):
+
+- `HeadwayGain` – jak silně auto reaguje na odchylku od ideální mezery (`1.0`)
+- `MinCruiseFactor` / `MaxCruiseFactor` – meze násobku `Speed` (`0.6` / `1.5`).
+  Poměr max/min musí být větší než poměr rychlostí nejrychlejšího a
+  nejpomalejšího auta na trase. Jinak rovnováha neexistuje a kolona se znovu
+  vytvoří.
+- `MaxCruiseSpeed` – horní mez rychlosti v cm/s (`1300`, hráč má `1400`).
+  `BrakeDeceleration` musí být aspoň `MaxCruiseSpeed² / (DetectDistance - StopDistance)`.
+
+Protijedoucí
 pruh je od středu `300`, takže do pásu `DetectHalfWidth = 200` nepatří. Trasy
 se smí napojovat a sdílet úseky ve stejném směru (trasa centrem a prostřední
 okruh). Křížení v pravém úhlu funguje podle toho, kdo přijede dřív, a při
@@ -440,9 +475,9 @@ trasy vést nelze.
 Proměnné na instanci v mapě (kategorie `Traffic`):
 
 - `Route` – `BP_TrafficRoute`, po kterém auto jezdí
-- `Speed` – cestovní rychlost v cm/s (hráč má max. `1400`)
+- `Speed` – základní cestovní rychlost v cm/s (hráč má max. `1400`); skutečnou rychlost upravuje headway
 - `StartDistance` – kde na trase auto začíná; construction script auto v editoru rovnou posadí na toto místo
-- `CurrentSpeed`, `ObstacleGap`, `OtherCars`, `Priority` – jen za běhu, needitovat
+- `CurrentSpeed`, `CruiseSpeed`, `ObstacleGap`, `RouteGap`, `IdealRouteGap`, `RouteCarCount`, `OtherCars`, `Priority` – jen za běhu, needitovat
 
 Reakce na překážky (kategorie `Traffic Avoidance`, výchozí hodnoty ověřené v PIE):
 
